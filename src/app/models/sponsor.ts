@@ -47,6 +47,28 @@ export interface SponsorCounts {
   programmes: number;
 }
 
+export interface SponsorBand {
+  code: string;
+  name: string;
+}
+
+/** Corporate rate card: tier, band, pilot. `tier` null is a phase 1 partner with every feature. */
+export interface SponsorPlan {
+  tier: number | null;
+  tierName: string | null;
+  contractedEmployees: number | null;
+  band: SponsorBand | null;
+  eligibleCount: number;
+  eligibleBand: SponsorBand | null;
+  bandExceeded: boolean;
+  isPilot: boolean;
+  pilotEndsOn: string | null;
+  headcountCap: number | null;
+  serviceEndsOn: string | null;
+  daysLeft: number | null;
+  running: boolean;
+}
+
 export interface SponsorOrganization {
   id: string;
   kind: SponsorKind;
@@ -69,6 +91,7 @@ export interface SponsorOrganization {
   contractStart: string | null;
   contractEnd: string | null;
   roles: string[];
+  plan?: SponsorPlan;
   createdAt: string | null;
   counts: SponsorCounts;
 }
@@ -123,4 +146,9 @@ export interface SponsorOrganizationUpdate {
   contractStart?: string | null;
   contractEnd?: string | null;
   billingEmail?: string;
+  country?: string;
+  serviceTier?: number | null;
+  contractedEmployees?: number | null;
+  isPilot?: boolean;
+  pilotEndsOn?: string | null;
 }

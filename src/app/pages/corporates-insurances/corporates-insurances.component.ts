@@ -28,12 +28,28 @@ type OrgForm = {
   contractStart: string;
   contractEnd: string;
   billingEmail: string;
+  country: string;
+  serviceTier: string;
+  contractedEmployees: number | null;
+  isPilot: boolean;
+  pilotEndsOn: string;
 };
+
+/** Mirrors apps/sponsors/services/plans.py. */
+const PILOT_MAX_EMPLOYEES = 500;
+const TIER_OPTIONS = [
+  { value: '', label: 'No tier (all features)' },
+  { value: '1', label: 'Tier 1 Digital Health Access' },
+  { value: '2', label: 'Tier 2 Preventive and Connected Care' },
+  { value: '3', label: 'Tier 3 Workforce Health Intelligence' },
+  { value: '4', label: 'Tier 4 Integrated Clinic and Occupational Health' },
+];
 
 const EMPTY = 'Not provided';
 
 const COUNTRY_LABELS: Record<string, string> = {
   ZA: 'South Africa',
+  KE: 'Kenya',
 };
 
 const KIND_LABELS: Record<string, string> = {
@@ -258,6 +274,30 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
     if (value === null || value === undefined) return EMPTY;
     const out = String(value).trim();
     return out || EMPTY;
+  }
+
+  readonly tierOptions = TIER_OPTIONS;
+  readonly countryOptions = Object.entries(COUNTRY_LABELS).map(([value, label]) => ({ value, label }));
+  readonly pilotMaxEmployees = PILOT_MAX_EMPLOYEES;
+
+  /** Short plan line for the table: "Tier 2, Band B, pilot". Empty for phase 1 partners. */
+  planLine(org: SponsorOrganization): string {
+    const plan = org.plan;
+    if (!plan?.tier) return '';
+    const parts = [`Tier ${plan.tier}`];
+    if (plan.band) parts.push(`Band ${plan.band.code}`);
+    if (plan.isPilot) parts.push('pilot');
+    if (!plan.running) parts.push('not running');
+    return parts.join(', ');
+  }
+
+  bandText(org: SponsorOrganization): string {
+    const plan = org.plan;
+    if (!plan?.band) return EMPTY;
+    const base = `Band ${plan.band.code} ${plan.band.name}`;
+    return plan.bandExceeded && plan.eligibleBand
+      ? `${base}. The list is now in Band ${plan.eligibleBand.code} (${plan.eligibleCount} eligible): bill the higher band from the next period.`
+      : base;
   }
 
   location(org: SponsorOrganization): string {
@@ -518,6 +558,11 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
       contractStart: '',
       contractEnd: '',
       billingEmail: '',
+      country: 'ZA',
+      serviceTier: '',
+      contractedEmployees: null,
+      isPilot: false,
+      pilotEndsOn: '',
     };
   }
 
@@ -530,6 +575,11 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
       contractStart: org.contractStart?.slice(0, 10) ?? '',
       contractEnd: org.contractEnd?.slice(0, 10) ?? '',
       billingEmail: org.billingEmail ?? '',
+      country: org.country || 'ZA',
+      serviceTier: org.plan?.tier ? String(org.plan.tier) : '',
+      contractedEmployees: org.plan?.contractedEmployees ?? null,
+      isPilot: org.plan?.isPilot ?? false,
+      pilotEndsOn: org.plan?.pilotEndsOn?.slice(0, 10) ?? '',
     };
   }
 
@@ -572,6 +622,12 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
     if (form.contractStart !== current.contractStart) changes.contractStart = form.contractStart || null;
     if (form.contractEnd !== current.contractEnd) changes.contractEnd = form.contractEnd || null;
     if (form.billingEmail.trim() !== current.billingEmail) changes.billingEmail = form.billingEmail.trim();
+    if (form.country !== current.country) changes.country = form.country;
+    if (form.serviceTier !== current.serviceTier) changes.serviceTier = form.serviceTier ? Number(form.serviceTier) : null;
+    const employees = form.contractedEmployees === null || String(form.contractedEmployees) === '' ? null : Number(form.contractedEmployees);
+    if (employees !== current.contractedEmployees) changes.contractedEmployees = employees;
+    if (form.isPilot !== current.isPilot) changes.isPilot = form.isPilot;
+    if (form.pilotEndsOn !== current.pilotEndsOn) changes.pilotEndsOn = form.pilotEndsOn || null;
     return changes;
   }
 
@@ -615,6 +671,15 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
     const form = this.orgForm;
     if (form.contractStart && form.contractEnd && form.contractEnd < form.contractStart) {
       this.orgError = 'The contract end date must be on or after the start date.';
+      return;
+    }
+    const employees = form.contractedEmployees === null || String(form.contractedEmployees) === '' ? null : Number(form.contractedEmployees);
+    if (employees !== null && (!Number.isInteger(employees) || employees < 1)) {
+      this.orgError = 'Contracted employees must be a whole number above 0.';
+      return;
+    }
+    if (form.isPilot && employees !== null && employees > PILOT_MAX_EMPLOYEES) {
+      this.orgError = `A pilot covers up to ${PILOT_MAX_EMPLOYEES} employees.`;
       return;
     }
     if (changes.status) {
