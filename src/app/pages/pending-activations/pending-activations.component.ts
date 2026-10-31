@@ -45,7 +45,8 @@ export type WhatsappReachabilityStatus =
   | 'unknown'
   | 'invalid';
 
-const BULK_WHATSAPP_MAX = 250;
+// One request sends up to this many WhatsApp reminders; the server sends larger selections in the background.
+const BULK_WHATSAPP_INLINE = 250;
 
 @Component({
   selector: 'app-pending-activations',
@@ -82,7 +83,7 @@ export class PendingActivationsComponent implements OnInit {
     { key: 'clinic_code', label: 'Clinic code' },
   ];
   reminderChannel: ActivationReminderChannel = 'whatsapp';
-  readonly bulkWhatsappMax = BULK_WHATSAPP_MAX;
+  readonly bulkWhatsappInline = BULK_WHATSAPP_INLINE;
 
   constructor(
     private djangoApi: DjangoApiService,
@@ -285,10 +286,11 @@ export class PendingActivationsComponent implements OnInit {
     return this.rows.filter((row) => this.rowRemindable(row)).length;
   }
 
-  get overWhatsappBatchLimit(): boolean {
+  /** Larger WhatsApp sends go out in the background, in batches of 250. */
+  get sendsInBackground(): boolean {
     if (!this.remindsViaWhatsapp) return false;
     const count = this.selectedIds.size > 0 ? this.selectedIds.size : this.remindableCount;
-    return count > BULK_WHATSAPP_MAX;
+    return count > BULK_WHATSAPP_INLINE;
   }
 
   get missingContactHint(): string {
@@ -504,26 +506,36 @@ export class PendingActivationsComponent implements OnInit {
 
   async remindAll(): Promise<void> {
     if (!this.canRemind) return;
-    await this.sendReminders(undefined, true);
+    // The patients listed here, not every pending patient on the platform.
+    const ids = this.rows.filter((row) => this.rowRemindable(row)).map((row) => row.patientId);
+    if (ids.length === 0) return;
+    await this.sendReminders(ids);
   }
 
-  private async sendReminders(patientIds?: string[], all = false): Promise<void> {
+  private async sendReminders(patientIds: string[]): Promise<void> {
+    if (
+      patientIds.length > BULK_WHATSAPP_INLINE &&
+      !window.confirm(`Send activation reminders to ${patientIds.length} patients?`)
+    ) {
+      return;
+    }
     this.isSending = true;
     try {
-      if (this.overWhatsappBatchLimit) {
-        this.notification.error(
-          'Too many recipients',
-          `WhatsApp reminders: max ${BULK_WHATSAPP_MAX} per batch. Narrow your selection.`,
-          ERROR_NOTIFICATION_BOX_POSITION,
-        );
-        return;
-      }
       const result = await this.djangoApi.remindPendingActivations({
         patientIds,
-        all,
         templateId: this.selectedTemplateId || undefined,
         channel: this.reminderChannel,
       });
+      if (result?.queued) {
+        const count = result.queuedCount ?? patientIds.length;
+        this.notification.success(
+          'Reminders are on their way',
+          `Sending to ${count} patients in the background, in batches of ${BULK_WHATSAPP_INLINE}. ` +
+            'Refresh in a few minutes to see Last reminded update.',
+          SUCCESS_NOTIFICATION_BOX_POSITION,
+        );
+        return;
+      }
       const wa = result?.sentWhatsapp ?? 0;
       const em = result?.sentEmail ?? 0;
       const detail =

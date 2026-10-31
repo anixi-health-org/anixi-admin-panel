@@ -787,6 +787,9 @@ export class DjangoApiService {
       sentEmail?: number;
       templateId?: string;
       channel?: string;
+      queued?: boolean;
+      queuedCount?: number;
+      batches?: number;
     }>(
       '/api/v1/auth/admin/pending-activations/remind/',
       {

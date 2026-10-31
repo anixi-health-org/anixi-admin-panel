@@ -27,9 +27,10 @@
         }
       </div>
 
-      @if (overWhatsappBatchLimit) {
+      @if (sendsInBackground) {
         <p class="bulk-outreach__warn" role="status">
-          WhatsApp reminders: max {{ bulkWhatsappMax }} per batch — narrow your selection or filter the list.
+          More than {{ bulkWhatsappInline }} patients: reminders are sent in the background, in batches of
+          {{ bulkWhatsappInline }}.
         </p>
       }
 
@@ -43,14 +44,14 @@
               WhatsApp uses your approved Meta template (download link + clinic code); email uses the CRM
               template beside this card.
             } @else {
-              Sends the Anixi download link and clinic code via WhatsApp.
+              Sends the Anixi download link and the clinic code via WhatsApp. Patients who already activated are skipped.
             }
           </p>
           <div class="bulk-card__actions">
             <button
               type="button"
               class="bulk-card__primary"
-              [disabled]="isSending || overWhatsappBatchLimit || remindableCount === 0"
+              [disabled]="isSending || remindableCount === 0"
               (click)="selectedIds.size > 0 ? remindSelected() : remindAll()"
             >
               {{ primarySendLabel() }}
@@ -194,14 +195,14 @@
                   @if (row.phoneNumber || row.phoneE164) {
                     <span class="phone-display">{{ row.phoneNumber || row.phoneE164 }}</span>
                   } @else {
-                    <span class="missing">No phone — edit to add</span>
+                    <span class="missing">No phone. Edit to add</span>
                   }
                 </td>
                 <td>
                   @if (row.contactEmail) {
                     {{ row.contactEmail }}
                   } @else {
-                    <span class="missing">No email — edit to add</span>
+                    <span class="missing">No email. Edit to add</span>
                   }
                 </td>
                 <td>{{ row.practiceName || '—' }}</td>
