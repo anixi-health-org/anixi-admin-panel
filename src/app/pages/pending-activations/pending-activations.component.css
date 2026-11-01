@@ -3,7 +3,7 @@
   padding: 1rem;
   border-radius: 1rem;
   border: 1px solid #e1e7ef;
-  background: #f8fafc;
+  background: var(--glass-bg-subtle);
 }
 
 .bulk-outreach__summary {
@@ -65,7 +65,10 @@
   padding: 1rem;
   border-radius: 0.75rem;
   border: 1px solid #e1e7ef;
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 .bulk-card--whatsapp {
@@ -142,7 +145,7 @@
   padding: 0.45rem 0.65rem;
   border-radius: 0.5rem;
   border: 1px solid #e1e7ef;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   font-size: 0.875rem;
   color: #344256;
 }
@@ -393,7 +396,7 @@
 .template-chip {
   border: 1px solid #cfd8d2;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   padding: 0.35rem 0.75rem;
   font-size: 0.8125rem;
   font-weight: 600;

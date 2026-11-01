@@ -23,7 +23,10 @@
 }
 
 .card {
-  background: #fff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   border: 1px solid #e1e7ef;
   border-radius: 12px;
   padding: 1rem;

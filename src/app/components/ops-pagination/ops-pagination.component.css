@@ -59,7 +59,7 @@
   padding: 0.2rem 0.55rem;
   border: 1px solid var(--anixi-border);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   font-size: 0.8125rem;
   color: var(--anixi-text);
 }
@@ -78,7 +78,7 @@
   height: 2rem;
   border: 1px solid var(--anixi-border);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   color: var(--anixi-text);
   font-size: 1.1rem;
   line-height: 1;

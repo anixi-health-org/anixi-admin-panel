@@ -16,7 +16,7 @@
   height: 2.5rem;
   border-radius: 999px;
   border: 1px solid #dce6df;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   color: var(--anixi-green);
   cursor: pointer;
   box-shadow: var(--anixi-shadow);
@@ -61,7 +61,9 @@
   top: calc(100% + 0.55rem);
   right: 0;
   width: min(360px, calc(100vw - 1.5rem));
-  background: #ffffff;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid #e4ebe5;
   border-radius: 16px;
   box-shadow: var(--anixi-shadow-md);
@@ -83,7 +85,7 @@
 .notif-dropdown__footer {
   border-bottom: 0;
   border-top: 1px solid #eef2ef;
-  background: #ffffff;
+  background: var(--glass-bg-subtle);
 }
 
 .notif-dropdown__title {
@@ -154,7 +156,7 @@
   padding: 0.85rem 1rem;
   border: 0;
   border-bottom: 1px solid #f0f3f1;
-  background: #ffffff;
+  background: var(--glass-bg-subtle);
   text-align: left;
   cursor: pointer;
 }
