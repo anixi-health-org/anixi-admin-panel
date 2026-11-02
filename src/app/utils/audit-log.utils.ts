@@ -30,7 +30,8 @@ const ACTION_LABELS: Record<string, string> = {
   'admin.crm_template.created': 'Created activation email template',
   'admin.crm_template.updated': 'Updated activation email template',
   'admin.crm_template.deleted': 'Deleted activation email template',
-  'admin.activation.reminders_sent': 'Sent activation reminder emails',
+  'admin.activation.reminders_sent': 'Sent activation reminders',
+  'admin.activation.reminders_queued': 'Queued activation reminders in the background',
 };
 
 const RESOURCE_LABELS: Record<string, string> = {

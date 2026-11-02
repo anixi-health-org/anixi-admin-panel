@@ -54,7 +54,7 @@
 .sponsor-programme {
   border: 1px solid #e1e7ef;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--glass-bg-subtle);
   padding: 1rem 1.1rem;
   display: grid;
   gap: 0.75rem;

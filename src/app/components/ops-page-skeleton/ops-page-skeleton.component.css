@@ -18,7 +18,10 @@
 }
 
 .ops-skeleton-card {
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   border: 1px solid var(--anixi-border);
   border-radius: var(--anixi-radius-sm);
   padding: 0.95rem 1rem;

@@ -230,6 +230,9 @@
                     } @else if (org.industry) {
                       <div class="users-detail__note">{{ org.industry }}</div>
                     }
+                    @if (planLine(org)) {
+                      <div class="users-detail__note">{{ planLine(org) }}</div>
+                    }
                   </td>
                   <td>{{ kindLabel(org.kind) }}</td>
                   <td>
@@ -812,6 +815,44 @@
                 <span class="ops-field__label">Billing email</span>
                 <input type="email" class="ops-input" [(ngModel)]="orgForm.billingEmail" />
               </label>
+              <label class="ops-field sponsor-form-grid__cell">
+                <span class="ops-field__label">Country</span>
+                <select class="ops-select" [(ngModel)]="orgForm.country">
+                  @for (option of countryOptions; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="ops-field sponsor-form-grid__cell">
+                <span class="ops-field__label">Service tier</span>
+                <select class="ops-select" [(ngModel)]="orgForm.serviceTier">
+                  @for (option of tierOptions; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+                <span class="ops-field__hint sponsor-form-grid__hint">
+                  Decides which programme types and reports the partner gets. Downgrades apply at renewal.
+                </span>
+              </label>
+              <label class="ops-field sponsor-form-grid__cell">
+                <span class="ops-field__label">Contracted eligible employees</span>
+                <input type="number" class="ops-input" min="1" step="1" [(ngModel)]="orgForm.contractedEmployees" />
+                <span class="ops-field__hint sponsor-form-grid__hint">Sets the coverage band. {{ bandText(org) }}</span>
+              </label>
+              <label class="ops-field sponsor-form-grid__cell">
+                <span class="ops-field__label">Pilot</span>
+                <span>
+                  <input type="checkbox" [(ngModel)]="orgForm.isPilot" />
+                  12-week paid pilot, Tier 2, up to {{ pilotMaxEmployees }} employees
+                </span>
+              </label>
+              @if (orgForm.isPilot) {
+                <label class="ops-field sponsor-form-grid__cell">
+                  <span class="ops-field__label">Pilot ends</span>
+                  <input type="date" class="ops-input" [(ngModel)]="orgForm.pilotEndsOn" />
+                  <span class="ops-field__hint sponsor-form-grid__hint">Leave empty for 12 weeks from the contract start.</span>
+                </label>
+              }
             </div>
           } @else {
             <dl class="application-detail__grid">
@@ -839,6 +880,20 @@
                 <dt>Contract end</dt>
                 <dd>{{ formatDay(org.contractEnd) }}</dd>
               </div>
+              <div>
+                <dt>Service tier</dt>
+                <dd>{{ org.plan?.tier ? 'Tier ' + org.plan?.tier + ' ' + org.plan?.tierName : 'No tier (all features)' }}</dd>
+              </div>
+              <div>
+                <dt>Coverage band</dt>
+                <dd>{{ bandText(org) }}</dd>
+              </div>
+              @if (org.plan?.isPilot) {
+                <div>
+                  <dt>Pilot ends</dt>
+                  <dd>{{ formatDay(org.plan?.pilotEndsOn ?? null) }}</dd>
+                </div>
+              }
             </dl>
           }
         </section>

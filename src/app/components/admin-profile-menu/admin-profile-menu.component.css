@@ -14,7 +14,7 @@
   min-height: 2.5rem;
   border: 1px solid #dce6df;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   padding: 0.25rem 0.7rem 0.25rem 0.25rem;
   box-shadow: var(--anixi-shadow);
   cursor: pointer;
@@ -86,7 +86,9 @@
   overflow: hidden;
   border: 1px solid #e4ebe5;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--anixi-shadow-md);
 }
 

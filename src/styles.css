@@ -31,6 +31,45 @@
   --space-5: 2.5rem;
   --space-6: 3rem;
   --focus-ring: 0 0 0 3px rgba(66, 89, 80, 0.28);
+
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(28, 38, 33, 0.07);
+  --glass-blur: blur(20px) saturate(160%);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 1px var(--glass-edge),
+    0 12px 32px -16px rgb(28 38 33 / 0.18);
+  --glass-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(28, 38, 33, 0.09),
+    0 18px 40px -18px rgb(28 38 33 / 0.24);
+  --glass-dark-bg:
+    radial-gradient(120% 50% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(180deg, rgba(52, 74, 65, 0.95) 0%, rgba(60, 83, 73, 0.93) 100%);
+}
+
+/* Fallback: solid surfaces when blur is unavailable or the viewer prefers less transparency */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.94);
+    --glass-bg-strong: rgba(255, 255, 255, 0.97);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.9);
+    --glass-dark-bg: #3c5249;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.96);
+    --glass-bg-strong: #ffffff;
+    --glass-bg-subtle: rgba(255, 255, 255, 0.92);
+    --glass-blur: none;
+    --glass-dark-bg: #3c5249;
+  }
 }
 
 html {
@@ -44,6 +83,21 @@ body {
   background: var(--anixi-surface);
   color: var(--anixi-text);
   font-family: var(--font-body);
+}
+
+/* Calm backdrop the glass surfaces float over: sage, warm linen and soft aqua */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 18% -8%, rgba(167, 201, 180, 0.55), transparent 62%),
+    radial-gradient(52rem 38rem at 100% 4%, rgba(243, 231, 200, 0.75), transparent 60%),
+    radial-gradient(58rem 46rem at 72% 108%, rgba(176, 214, 206, 0.5), transparent 62%),
+    radial-gradient(40rem 32rem at 4% 96%, rgba(226, 236, 214, 0.7), transparent 60%),
+    linear-gradient(180deg, #edf2ec 0%, #f4f6ef 100%);
 }
 
 h1,
@@ -170,11 +224,13 @@ body.content-modal-open {
 }
 
 .ops-metric {
-  background: #ffffff;
-  border: 1px solid var(--anixi-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--anixi-radius-sm);
   padding: 0.85rem 0.95rem;
-  box-shadow: var(--anixi-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
 .ops-metrics--compact .ops-metric {
@@ -217,10 +273,12 @@ body.content-modal-open {
 .ops-metric--slate .ops-metric__value { color: #5b6b7a; }
 
 .ops-panel {
-  background: #ffffff;
-  border: 1px solid var(--anixi-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--anixi-radius);
-  box-shadow: var(--anixi-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
 .ops-panel__header {
@@ -230,7 +288,7 @@ body.content-modal-open {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.95rem 1.15rem;
-  border-bottom: 1px solid #eef2ef;
+  border-bottom: 1px solid var(--glass-edge);
 }
 
 .ops-panel__title {
@@ -265,20 +323,24 @@ body.content-modal-open {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8b9a90;
-  border-bottom: 1px solid #eef2ef;
+  border-bottom: 1px solid var(--glass-edge);
   white-space: nowrap;
 }
 
 .users-table td {
   padding: 0.8rem 0.75rem;
-  border-bottom: 1px solid #f1f4f2;
+  border-bottom: 1px solid rgba(28, 38, 33, 0.05);
   font-size: 0.875rem;
   color: #344256;
   vertical-align: middle;
 }
 
+.users-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
 .users-table tbody tr:hover {
-  background: #f4f7f5;
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .users-layout {
@@ -430,7 +492,7 @@ body.content-modal-open {
 }
 
 .ops-btn--secondary {
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   border-color: var(--anixi-border-strong);
   color: #344256;
 }
@@ -438,7 +500,7 @@ body.content-modal-open {
 .ops-btn--secondary:hover:not(:disabled) {
   border-color: var(--anixi-green);
   color: var(--anixi-green);
-  background: #f7faf7;
+  background: #ffffff;
 }
 
 .ops-btn--danger {
@@ -468,13 +530,15 @@ body.content-modal-open {
   padding: 0 0.75rem;
   border: 1px solid var(--anixi-border-strong);
   border-radius: var(--anixi-radius-sm);
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   min-width: min(100%, 16rem);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .ops-search:focus-within {
   box-shadow: var(--focus-ring);
   border-color: #9cb0a4;
+  background: #ffffff;
 }
 
 .ops-search input {
@@ -511,7 +575,10 @@ body.content-modal-open {
   flex-wrap: nowrap;
   gap: 0.25rem;
   padding: 0.2rem;
-  background: #eef2ef;
+  background: var(--glass-bg-subtle);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: 12px;
   min-width: min(100%, max-content);
 }
@@ -527,6 +594,11 @@ body.content-modal-open {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ops-filter:hover:not(.ops-filter--active) {
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .ops-filter:focus-visible {
@@ -536,7 +608,7 @@ body.content-modal-open {
 .ops-filter--active {
   background: #ffffff;
   color: var(--anixi-text);
-  box-shadow: var(--anixi-shadow);
+  box-shadow: 0 1px 2px rgb(28 38 33 / 0.06), 0 4px 12px -6px rgb(28 38 33 / 0.12);
 }
 
 .ops-list-row {
@@ -554,7 +626,7 @@ body.content-modal-open {
 }
 
 .ops-list-row:hover {
-  background: #f5f8f5;
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .ops-list-row--active {
@@ -661,8 +733,9 @@ body.content-modal-open {
   width: 100%;
   border: 1px solid var(--anixi-border-strong);
   border-radius: var(--anixi-radius-sm);
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   padding: 0.65rem 0.8rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   font: inherit;
   font-size: 0.875rem;
   color: var(--anixi-text);
@@ -680,14 +753,15 @@ body.content-modal-open {
 .ops-select:focus-visible {
   box-shadow: var(--focus-ring);
   border-color: #9cb0a4;
+  background: #ffffff;
 }
 
 .ops-note {
   margin: 0 0 1rem;
   padding: 0.75rem 0.9rem;
   border-radius: 12px;
-  border: 1px solid #dce6df;
-  background: #f6f9f6;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
   color: var(--anixi-text-secondary);
   font-size: 0.8125rem;
   line-height: 1.45;
@@ -709,7 +783,7 @@ body.content-modal-open {
   position: relative;
   border: 1.5px dashed var(--anixi-border-strong);
   border-radius: var(--anixi-radius);
-  background: #fafbf8;
+  background: var(--glass-bg-subtle);
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -781,8 +855,8 @@ body.content-modal-open {
   width: 100%;
   box-sizing: border-box;
   padding: 0.85rem 1rem;
-  border-top: 1px solid #eef2ef;
-  background: #fcfdfb;
+  border-top: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .ops-panel > app-ops-pagination {
@@ -791,8 +865,8 @@ body.content-modal-open {
 }
 
 .ops-panel__footer {
-  border-top: 1px solid #eef2ef;
-  background: #fcfdfb;
+  border-top: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.35);
   overflow: hidden;
   border-radius: 0 0 var(--anixi-radius) var(--anixi-radius);
 }
@@ -839,10 +913,42 @@ body.content-modal-open {
 }
 
 .ant-notification-notice {
-  border: 1px solid var(--anixi-border);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--anixi-radius-sm);
-  box-shadow: var(--anixi-shadow-md);
+  box-shadow: var(--glass-shadow-hover);
   padding: 0.85rem 1rem;
+}
+
+/* Overlays (modals, dropdowns) share the frosted surface */
+.ant-modal-content {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--anixi-radius) !important;
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.ant-modal-header {
+  background: transparent;
+}
+
+.ant-modal-mask {
+  background: rgba(28, 38, 33, 0.28);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.ant-dropdown-menu {
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--anixi-radius-sm) !important;
+  box-shadow: var(--glass-shadow-hover) !important;
 }
 
 .ant-notification-notice-message {
@@ -887,4 +993,183 @@ body.content-modal-open {
 .marketplace-detail-modal .ant-modal-header {
   padding: 1rem 1.35rem 0.85rem;
   margin-bottom: 0;
+}
+
+/* ── Glass polish: depth, motion and calm detail ─────────────────────────── */
+
+:root {
+  --btn-primary-bg: linear-gradient(180deg, #4d6a5e 0%, #425950 55%, #3a5047 100%);
+  --btn-primary-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgb(28 38 33 / 0.2),
+    0 8px 18px -10px rgb(66 89 80 / 0.55);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgb(28 38 33 / 0.2),
+    0 12px 24px -10px rgb(66 89 80 / 0.6);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  background: rgba(66, 89, 80, 0.18);
+}
+
+/* Buttons: soft depth on primary, frosted secondary, gentle lift */
+.ops-btn {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s var(--ease-out),
+    filter 0.18s ease,
+    opacity 0.15s ease;
+}
+
+.ops-btn--primary {
+  background: var(--btn-primary-bg);
+  box-shadow: var(--btn-primary-shadow);
+}
+
+.ops-btn--primary:hover:not(:disabled) {
+  background: var(--btn-primary-bg);
+  filter: brightness(1.06);
+  box-shadow: var(--btn-primary-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.ops-btn--secondary {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px var(--glass-edge);
+}
+
+.ops-btn--secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(66, 89, 80, 0.25),
+    0 8px 18px -12px rgb(28 38 33 / 0.3);
+}
+
+.ops-btn--danger:hover:not(:disabled) {
+  background: #fde8e6;
+  border-color: #f4b8b1;
+}
+
+.ops-btn:active:not(:disabled) {
+  transform: translateY(0);
+  filter: none;
+}
+
+/* Metric cards lift a touch and carry a fine top highlight */
+.ops-metric {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+
+.ops-metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+
+.ops-metric:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.ops-panel {
+  transition: box-shadow 0.25s ease;
+}
+
+/* Status colours read as tinted glass rather than flat fills */
+.ops-badge {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ops-badge--pending,
+.ops-badge--draft,
+.ops-badge--on_hold,
+.ops-badge--hold { background: rgba(251, 244, 234, 0.85); }
+.ops-badge--approved,
+.ops-badge--verified,
+.ops-badge--published,
+.ops-badge--green { background: rgba(235, 248, 241, 0.85); }
+.ops-badge--rejected,
+.ops-badge--red { background: rgba(254, 243, 242, 0.85); }
+.ops-badge--suspended,
+.ops-badge--slate,
+.ops-badge--archived { background: rgba(244, 246, 248, 0.85); }
+.ops-badge--scheduled,
+.ops-badge--blue { background: rgba(238, 241, 251, 0.85); }
+
+.ops-note--amber { background: rgba(251, 246, 238, 0.78); }
+.ops-note--info { background: rgba(244, 246, 252, 0.78); }
+
+.ops-note,
+.ops-flash {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ops-flash--ok { background: rgba(235, 248, 241, 0.82); }
+.ops-flash--error { background: rgba(254, 243, 242, 0.85); }
+
+.ops-list-row--active {
+  background: rgba(232, 239, 233, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.ops-empty__icon {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(232, 239, 233, 0.9));
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px var(--glass-edge), 0 10px 22px -14px rgb(66 89 80 / 0.5);
+}
+
+/* ng-zorro skeletons shimmer in the brand tint instead of grey */
+.ant-skeleton-content .ant-skeleton-title,
+.ant-skeleton-content .ant-skeleton-paragraph > li,
+.ant-skeleton-element .ant-skeleton-button,
+.ant-skeleton-element .ant-skeleton-input {
+  background: linear-gradient(90deg, rgba(66, 89, 80, 0.07) 25%, rgba(66, 89, 80, 0.13) 37%, rgba(66, 89, 80, 0.07) 63%) !important;
+  background-size: 400% 100% !important;
+}
+
+.ant-modal-footer {
+  border-top-color: var(--glass-edge);
+}
+
+/* Pages settle in: header, then metrics, then panels */
+@keyframes ops-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ops-page > * {
+  animation: ops-rise 0.45s var(--ease-out) both;
+}
+
+.ops-page > *:nth-child(2) { animation-delay: 0.04s; }
+.ops-page > *:nth-child(3) { animation-delay: 0.08s; }
+.ops-page > *:nth-child(4) { animation-delay: 0.12s; }
+.ops-page > *:nth-child(n + 5) { animation-delay: 0.16s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-page > *,
+  .ops-metric,
+  .ops-btn {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }

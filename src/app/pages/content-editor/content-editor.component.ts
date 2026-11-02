@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DomSanitizer, SafeHtml, SafeUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import {
   COMMUNITIES,
@@ -194,10 +194,10 @@ export class ContentEditorComponent implements OnInit, OnDestroy {
     return this.resolvePlainBody();
   }
 
-  get previewBodyHtml(): SafeHtml | null {
+  get previewBodyHtml(): string | null {
+    // A plain string, not bypassSecurityTrustHtml: Angular's [innerHTML] sanitizer strips scripts.
     const html = (this.form.get('bodyHtml')?.value || '').trim();
-    if (!html) return null;
-    return this.sanitizer.bypassSecurityTrustHtml(html);
+    return html || null;
   }
 
   get previewMediaUrl(): string | null {

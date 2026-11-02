@@ -1,23 +1,29 @@
-import { inject, Pipe, PipeTransform } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Pipe, PipeTransform } from '@angular/core';
 import linkifyHtml from 'linkify-html';
 
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/** Turns URLs in plain text (community posts written by Warriors) into links. */
 @Pipe({
   name: 'linkify',
   standalone: false,
 })
 export class LinkifyPipe implements PipeTransform {
-
-  private sanitizer = inject(DomSanitizer);
-  transform(value: string | null): SafeHtml {
+  transform(value: string | null): string {
     if (!value) return '';
-    
-    const options = {
+    // Post text is untrusted: escape it first so only the links linkify adds are markup,
+    // and return a plain string so Angular's [innerHTML] sanitizer still runs.
+    const escaped = value.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+    return linkifyHtml(escaped, {
       target: '_blank',
-      className:'linkified'
-    };
-    const linkifiedText = linkifyHtml(value, options);
-    return this.sanitizer.bypassSecurityTrustHtml(linkifiedText);
+      rel: 'noopener noreferrer',
+      className: 'linkified',
+    });
   }
-
 }

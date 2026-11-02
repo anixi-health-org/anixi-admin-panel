@@ -36,7 +36,10 @@
   padding: 1rem 1.15rem;
   border: 0;
   border-top: 1px solid #eef2ef;
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   text-align: left;
   cursor: pointer;
 }

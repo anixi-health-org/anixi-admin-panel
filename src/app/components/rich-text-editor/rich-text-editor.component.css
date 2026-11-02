@@ -1,7 +1,7 @@
 .rte {
   border: 1px solid #d7dee8;
   border-radius: 12px;
-  background: #fff;
+  background: var(--glass-bg-strong);
   overflow: hidden;
 }
 
@@ -20,7 +20,7 @@
   padding: 0 10px;
   border-radius: 8px;
   border: 1px solid #d7dee8;
-  background: #fff;
+  background: var(--glass-bg-strong);
   color: #344256;
   font-size: 12px;
   font-weight: 700;

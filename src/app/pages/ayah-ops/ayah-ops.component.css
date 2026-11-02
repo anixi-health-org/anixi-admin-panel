@@ -32,7 +32,10 @@
   flex-direction: column;
   gap: 1rem;
   padding: 1.25rem 1.25rem 1.5rem;
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   border-bottom: 1px solid #e1e7ef;
 }
 
@@ -110,7 +113,7 @@
   padding: 0.45rem 0.75rem;
   border-radius: 0.625rem;
   border: 1px solid #e1e7ef;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   font-size: 0.875rem;
   color: #1b2b2b;
 }
@@ -125,7 +128,7 @@
   margin: 0;
   padding: 0.65rem 0.75rem;
   border-radius: 0.625rem;
-  background: #f8fafc;
+  background: var(--glass-bg-subtle);
   border: 1px solid #e1e7ef;
   font-size: 0.8125rem;
   color: #65758b;
@@ -163,7 +166,7 @@
   padding: 0.75rem 0.85rem;
   border-radius: 0.75rem;
   border: 1px solid #e1e7ef;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -180,7 +183,7 @@
 }
 
 .ayah-quick-action--ghost {
-  background: #f8fafc;
+  background: var(--glass-bg-subtle);
 }
 
 .ayah-quick-action__title {
@@ -265,7 +268,7 @@
   min-width: 0;
   padding: 0.75rem 1rem;
   border-radius: 1rem;
-  background: #ffffff;
+  background: var(--glass-bg-strong);
   border: 1px solid #e1e7ef;
   box-shadow: 0 1px 2px rgba(27, 43, 43, 0.04);
 }
@@ -301,7 +304,10 @@
   max-width: 42rem;
   padding: 1rem 1.15rem;
   border-radius: 1rem;
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   border: 1px solid #dbeafe;
   box-shadow: 0 4px 14px rgba(27, 43, 43, 0.06);
 }
@@ -340,7 +346,10 @@
 .ayah-composer {
   flex-shrink: 0;
   padding: 0.75rem 1rem 1.25rem;
-  background: #ffffff;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   border-top: 1px solid #e1e7ef;
 }
 
@@ -358,7 +367,7 @@
   padding: 0.5rem 0.65rem;
   border-radius: 0.625rem;
   border: 1px dashed #cbd5e1;
-  background: #f8fafc;
+  background: var(--glass-bg-subtle);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
