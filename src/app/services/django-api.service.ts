@@ -9,6 +9,7 @@ import {
   SponsorProgramme,
   SponsorProgrammeRow,
 } from '../models/sponsor';
+import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
 import { isUnusableProfileMediaUrl } from '../utils/doctor-record.utils';
 
 function sponsorQuery(filters?: Record<string, string | undefined>): string {
@@ -749,6 +750,26 @@ export class DjangoApiService {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return this.request<Array<Record<string, unknown>>>(
       `/api/v1/auth/admin/pending-activations/${suffix}`,
+    );
+  }
+
+  /** Invite tracking: who received the app invite, opened it, opened the app and activated. */
+  listAppInvites(params: {
+    days?: number;
+    stage?: string;
+    channel?: string;
+    practiceId?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') qs.set(key, String(value));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return this.requestEnvelope<{ summary: AppInviteSummary; results: AppInviteRow[] }>(
+      `/api/v1/notifications/admin/app-invites/${suffix}`,
     );
   }
 

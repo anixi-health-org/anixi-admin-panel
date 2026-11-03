@@ -1,0 +1,170 @@
+<div class="ops-page invite-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">CRM</p>
+      <h1 class="ops-page-header__title">Invite tracking</h1>
+      <p class="ops-page-header__subtitle">
+        Who received the app invite on WhatsApp, read it, downloaded the app and activated.
+      </p>
+    </div>
+  </header>
+
+  <section class="ops-metrics invite-funnel" aria-label="Invite funnel">
+    @for (step of funnel; track step.key) {
+      <button
+        type="button"
+        class="ops-metric invite-funnel__step"
+        [class.ops-metric--green]="step.key === 'activated'"
+        [class.ops-metric--red]="step.key === 'failed' && metricValue(step) > 0"
+        [class.invite-funnel__step--active]="step.stage !== '' && stage === step.stage"
+        [disabled]="step.stage === '' || isLoading"
+        (click)="focusStage(step.stage)"
+        [attr.aria-pressed]="step.stage !== '' && stage === step.stage"
+      >
+        <p class="ops-metric__label">{{ step.label }}</p>
+        <p class="ops-metric__value">{{ summary ? metricValue(step) : '...' }}</p>
+        <p class="ops-metric__hint">
+          @if (step.key !== 'invited' && summary?.invited) {
+            {{ share(metricValue(step)) }}
+          } @else {
+            {{ step.hint }}
+          }
+        </p>
+      </button>
+    }
+  </section>
+
+  <section class="invite-filters" aria-label="Filters">
+    <label class="invite-filters__field invite-filters__field--search">
+      <span class="invite-filters__label">Search</span>
+      <input
+        type="search"
+        class="invite-filters__input"
+        placeholder="Name, mobile or email"
+        [ngModel]="search"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </label>
+    <label class="invite-filters__field">
+      <span class="invite-filters__label">Step</span>
+      <select class="invite-filters__input" [(ngModel)]="stage" (ngModelChange)="applyFilters()">
+        @for (option of stageOptions; track option.value) {
+          <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="invite-filters__field">
+      <span class="invite-filters__label">Channel</span>
+      <select class="invite-filters__input" [(ngModel)]="channel" (ngModelChange)="applyFilters()">
+        <option value="">WhatsApp and email</option>
+        <option value="whatsapp">WhatsApp</option>
+        <option value="email">Email</option>
+      </select>
+    </label>
+    <label class="invite-filters__field">
+      <span class="invite-filters__label">Invited in the last</span>
+      <select class="invite-filters__input" [(ngModel)]="days" (ngModelChange)="applyFilters()">
+        <option [ngValue]="7">7 days</option>
+        <option [ngValue]="30">30 days</option>
+        <option [ngValue]="90">90 days</option>
+        <option [ngValue]="365">12 months</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="ops-panel">
+    @if (error) {
+      <div class="ops-empty" role="alert">
+        <p class="ops-empty__title">Could not load invites</p>
+        <p class="ops-empty__text">{{ error }}</p>
+        <button type="button" class="ops-btn ops-btn--secondary" (click)="load()">Try again</button>
+      </div>
+    } @else if (!isLoading && rows.length === 0) {
+      <div class="ops-empty">
+        <p class="ops-empty__title">
+          {{ summary?.invited ? 'No patients at this step' : 'No invites sent in this period' }}
+        </p>
+        <p class="ops-empty__text">
+          @if (summary?.invited) {
+            Pick another step or widen the period.
+          } @else {
+            Invites sent from a clinic's patient list or from Pending activations appear here.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="users-table-wrap" [class.invite-table--loading]="isLoading">
+        <table class="users-table invite-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Clinic</th>
+              <th>Where they are</th>
+              <th>Journey</th>
+              <th>Last invite</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.patientId) {
+              <tr>
+                <td>
+                  <span class="patient-name">{{ row.displayName }}</span>
+                  @if (row.phone) {
+                    <span class="patient-meta">{{ row.phone }}</span>
+                  }
+                </td>
+                <td>{{ row.practiceName || 'No clinic' }}</td>
+                <td>
+                  <span class="ops-badge ops-badge--{{ stageTone(row.stage) }}">{{ stageLabel(row.stage) }}</span>
+                  @if (row.stage === 'failed' && row.lastError) {
+                    <span class="invite-error">{{ row.lastError }}</span>
+                  }
+                </td>
+                <td>
+                  <ol class="invite-journey">
+                    @for (step of timeline(row); track step.label) {
+                      <li
+                        class="invite-journey__step"
+                        [class.invite-journey__step--done]="!!step.at"
+                        [attr.title]="step.at ? step.label + ' ' + (step.at | date: 'd MMM y, HH:mm') : step.label + ': not yet'"
+                      >
+                        <span class="invite-journey__dot" aria-hidden="true"></span>
+                        <span class="invite-journey__label">{{ step.label }}</span>
+                        <span class="invite-journey__time">
+                          {{ step.at ? (step.at | date: 'd MMM') : 'Not yet' }}
+                        </span>
+                      </li>
+                    }
+                  </ol>
+                </td>
+                <td>
+                  <span class="invite-last">{{ row.lastInvitedAt | date: 'd MMM y' }}</span>
+                  <span class="patient-meta">
+                    {{ sourceLabel(row) }}
+                    @if (row.inviteCount > 1) {
+                      · {{ row.inviteCount }} invites
+                    }
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-ops-pagination
+        [total]="total"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        itemLabel="patients"
+        (pageIndexChange)="onPageIndexChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-ops-pagination>
+    }
+  </section>
+
+  <p class="invite-footnote">
+    Received and read come from WhatsApp delivery receipts. Downloaded means the patient opened the Anixi app on
+    their phone. Read receipts are missing when a patient has turned them off in WhatsApp. Link taps are only
+    counted when the message carries the patient's personal link (not the fixed download button).
+  </p>
+</div>

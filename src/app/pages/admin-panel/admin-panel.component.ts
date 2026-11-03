@@ -69,6 +69,7 @@ const navGroups: NavGroup[] = [
     label: 'CRM',
     items: [
       { name: 'Pending activations', icon: 'clock', path: '/pending-activations' },
+      { name: 'Invite tracking', icon: 'send-horizontal', path: '/invite-tracking' },
       { name: 'Team & access', icon: 'shield', path: '/team-access' },
     ],
   },

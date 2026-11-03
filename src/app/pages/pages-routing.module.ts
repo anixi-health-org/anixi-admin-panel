@@ -18,6 +18,7 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
+import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
 import { OrdersComponent } from './orders/orders.component';
 import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.component';
 import { authGuard } from '../guards/auth.guard';
@@ -53,6 +54,7 @@ const routes: Routes = [
       { path: 'audit-log', component: AuditLogComponent },
       { path: 'team-access', component: TeamAccessComponent },
       { path: 'pending-activations', component: PendingActivationsComponent },
+      { path: 'invite-tracking', component: InviteTrackingComponent },
       { path: 'medical-schemes', component: MedicalSchemesComponent },
     ],
   },
