@@ -10,6 +10,7 @@ import {
   SponsorProgrammeRow,
 } from '../models/sponsor';
 import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
+import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
 import { isUnusableProfileMediaUrl } from '../utils/doctor-record.utils';
 
 function sponsorQuery(filters?: Record<string, string | undefined>): string {
@@ -750,6 +751,28 @@ export class DjangoApiService {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return this.request<Array<Record<string, unknown>>>(
       `/api/v1/auth/admin/pending-activations/${suffix}`,
+    );
+  }
+
+  getPremiumPlan() {
+    return this.request<PremiumPlan>('/api/v1/subscriptions/admin/plan/');
+  }
+
+  updatePremiumPlan(patch: Partial<PremiumPlanUpdate>) {
+    return this.request<PremiumPlan>('/api/v1/subscriptions/admin/plan/', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  listPremiumSubscribers(params: { status?: string; q?: string; page?: number; pageSize?: number }) {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') qs.set(key, String(value));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return this.requestEnvelope<{ summary: PremiumSummary; results: PremiumSubscriber[] }>(
+      `/api/v1/subscriptions/admin/subscribers/${suffix}`,
     );
   }
 

@@ -43,6 +43,7 @@ import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
 import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
+import { PremiumComponent } from './premium/premium.component';
 import { OrdersComponent } from './orders/orders.component';
 import { RichTextEditorComponent } from '../components/rich-text-editor/rich-text-editor.component';
 import { OpsPaginationComponent } from '../components/ops-pagination/ops-pagination.component';
@@ -74,6 +75,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     TeamAccessComponent,
     PendingActivationsComponent,
     InviteTrackingComponent,
+    PremiumComponent,
     OrdersComponent,
     AnixiLogoComponent,
     AdminProfileMenuComponent,

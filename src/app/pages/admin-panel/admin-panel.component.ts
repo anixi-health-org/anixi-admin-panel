@@ -80,6 +80,7 @@ const navGroups: NavGroup[] = [
       { name: 'Analytics', icon: 'chart-column', path: '/analytics' },
       { name: 'Orders', icon: 'shopping-bag', path: '/orders' },
       { name: 'Medical schemes', icon: 'heart', path: '/medical-schemes' },
+      { name: 'Anixi Premium', icon: 'sparkles', path: '/premium' },
     ],
   },
   {

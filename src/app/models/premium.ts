@@ -1,0 +1,52 @@
+export type PremiumFeatureKey = 'ayah_voice_calls' | 'extra_storage' | 'advanced_insights';
+
+export interface PremiumPlan {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  features: { key: PremiumFeatureKey; label: string }[];
+  currency: string;
+  monthlyPriceCents: number | null;
+  yearlyPriceCents: number | null;
+  freeStorageBytes: number | null;
+  premiumStorageBytes: number | null;
+  isActive: boolean;
+  onSale: boolean;
+}
+
+export interface PremiumPlanUpdate {
+  name: string;
+  description: string;
+  features: PremiumFeatureKey[];
+  monthlyPriceCents: number | null;
+  yearlyPriceCents: number | null;
+  freeStorageBytes: number | null;
+  premiumStorageBytes: number | null;
+  isActive: boolean;
+}
+
+export interface PremiumSummary {
+  premiumNow: number;
+  monthly: number;
+  yearly: number;
+  renewing: number;
+  monthlyRevenueCents: number;
+}
+
+export interface PremiumSubscriber {
+  id: string;
+  userId: string;
+  displayName: string;
+  email: string;
+  status: 'pending' | 'active' | 'cancelled' | 'expired' | 'failed';
+  interval: 'monthly' | 'yearly';
+  provider: 'payfast' | 'app_store' | 'google_play' | 'grant';
+  amountCents: number;
+  currency: string;
+  startedAt: string | null;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  createdAt: string | null;
+  lastPaymentAt: string | null;
+}

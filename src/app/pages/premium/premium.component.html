@@ -1,0 +1,190 @@
+<div class="ops-page premium-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Platform</p>
+      <h1 class="ops-page-header__title">Anixi Premium</h1>
+      <p class="ops-page-header__subtitle">
+        What Warriors pay for, what it costs, and who subscribes. Payments run through PayFast.
+      </p>
+    </div>
+    @if (plan) {
+      <span class="ops-badge" [class.ops-badge--green]="plan.onSale" [class.ops-badge--slate]="!plan.onSale">
+        {{ plan.onSale ? 'On sale' : 'Off sale' }}
+      </span>
+    }
+  </header>
+
+  <section class="ops-metrics premium-metrics" aria-label="Subscribers">
+    <div class="ops-metric ops-metric--green">
+      <p class="ops-metric__label">Premium now</p>
+      <p class="ops-metric__value">{{ summary ? summary.premiumNow : '...' }}</p>
+      <p class="ops-metric__hint">Paid up to date</p>
+    </div>
+    <div class="ops-metric">
+      <p class="ops-metric__label">Monthly</p>
+      <p class="ops-metric__value">{{ summary ? summary.monthly : '...' }}</p>
+      <p class="ops-metric__hint">Billed every month</p>
+    </div>
+    <div class="ops-metric">
+      <p class="ops-metric__label">Yearly</p>
+      <p class="ops-metric__value">{{ summary ? summary.yearly : '...' }}</p>
+      <p class="ops-metric__hint">Billed every year</p>
+    </div>
+    <div class="ops-metric">
+      <p class="ops-metric__label">Renewing</p>
+      <p class="ops-metric__value">{{ summary ? summary.renewing : '...' }}</p>
+      <p class="ops-metric__hint">Not cancelled</p>
+    </div>
+    <div class="ops-metric">
+      <p class="ops-metric__label">Monthly revenue</p>
+      <p class="ops-metric__value">{{ summary ? rands(summary.monthlyRevenueCents) : '...' }}</p>
+      <p class="ops-metric__hint">Renewing plans, yearly spread per month</p>
+    </div>
+  </section>
+
+  <section class="ops-panel premium-plan">
+    <div class="ops-panel__header">
+      <h2 class="ops-panel__title">Plan</h2>
+    </div>
+    <div class="ops-panel__body">
+      @if (planError) {
+        <p class="ops-field__error" role="alert">{{ planError }}</p>
+      } @else if (isLoadingPlan || !draft) {
+        <p class="premium-muted">Loading the plan...</p>
+      } @else {
+        @if (!plan?.onSale) {
+          <p class="premium-note">
+            Premium is off sale. Nothing is locked and nobody is charged until you set a price and put it on sale.
+          </p>
+        }
+        <div class="premium-grid">
+          <label class="ops-field">
+            <span class="ops-field__label">Name</span>
+            <input class="ops-input" [(ngModel)]="draft.name" [disabled]="!canManage" maxlength="80" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Short description</span>
+            <input class="ops-input" [(ngModel)]="draft.description" [disabled]="!canManage" maxlength="255" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Monthly price (rand)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Yearly price (rand)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Free document storage (GB)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.freeStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Premium document storage (GB)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.premiumStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+          </label>
+        </div>
+
+        <fieldset class="premium-features">
+          <legend class="ops-field__label">Included in Premium</legend>
+          @for (option of featureOptions; track option.key) {
+            <label class="premium-feature">
+              <input type="checkbox" [(ngModel)]="draft.features[option.key]" [disabled]="!canManage" />
+              <span>
+                <span class="premium-feature__label">{{ option.label }}</span>
+                <span class="premium-muted">{{ option.hint }}</span>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        @if (canManage) {
+          <div class="premium-actions">
+            <button type="button" class="ops-btn ops-btn--secondary" [disabled]="isSaving" (click)="save()">
+              Save changes
+            </button>
+            @if (plan?.isActive) {
+              <button type="button" class="ops-btn ops-btn--secondary" [disabled]="isSaving" (click)="save(false)">
+                Take off sale
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="ops-btn ops-btn--primary"
+                [disabled]="isSaving || !draftReadyForSale"
+                (click)="save(true)"
+              >
+                Put on sale
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="ops-panel">
+    <div class="ops-panel__header premium-subs-header">
+      <h2 class="ops-panel__title">Subscribers</h2>
+      <label class="premium-filter">
+        <span class="sr-only">Status</span>
+        <select class="ops-select" [(ngModel)]="statusFilter" (ngModelChange)="applyStatusFilter()">
+          <option value="">Every status</option>
+          <option value="active">Active</option>
+          <option value="cancelled">Ends at period end</option>
+          <option value="pending">Waiting for payment</option>
+          <option value="failed">Payment failed</option>
+        </select>
+      </label>
+    </div>
+    @if (subscribersError) {
+      <div class="ops-empty" role="alert">
+        <p class="ops-empty__title">Could not load subscribers</p>
+        <p class="ops-empty__text">{{ subscribersError }}</p>
+      </div>
+    } @else if (!isLoadingSubscribers && subscribers.length === 0) {
+      <div class="ops-empty">
+        <p class="ops-empty__title">No subscribers yet</p>
+        <p class="ops-empty__text">Warriors who subscribe to Premium appear here.</p>
+      </div>
+    } @else {
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Warrior</th>
+              <th>Status</th>
+              <th>Plan</th>
+              <th>Paid through</th>
+              <th>Since</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sub of subscribers; track sub.id) {
+              <tr>
+                <td>
+                  <span class="premium-name">{{ sub.displayName }}</span>
+                  <span class="premium-muted">{{ sub.email }}</span>
+                </td>
+                <td><span class="ops-badge ops-badge--{{ statusTone(sub.status) }}">{{ statusLabel(sub.status) }}</span></td>
+                <td>
+                  {{ rands(sub.amountCents) }} {{ sub.interval === 'yearly' ? 'a year' : 'a month' }}
+                  <span class="premium-muted">{{ providerLabel(sub.provider) }}</span>
+                </td>
+                <td>{{ sub.currentPeriodEnd ? (sub.currentPeriodEnd | date: 'd MMM y') : 'Not paid yet' }}</td>
+                <td>{{ (sub.startedAt || sub.createdAt) | date: 'd MMM y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-ops-pagination
+        [total]="total"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        itemLabel="subscribers"
+        (pageIndexChange)="onPageIndexChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-ops-pagination>
+    }
+  </section>
+</div>
