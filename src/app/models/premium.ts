@@ -1,4 +1,10 @@
-export type PremiumFeatureKey = 'ayah_voice_calls' | 'extra_storage' | 'advanced_insights';
+export type PremiumFeatureKey =
+  | 'ayah_voice_calls'
+  | 'ayah_natural_voice'
+  | 'ayah_unlimited_chat'
+  | 'ayah_photo_questions'
+  | 'extra_storage'
+  | 'advanced_insights';
 
 export interface PremiumPlan {
   id: string;
@@ -11,6 +17,7 @@ export interface PremiumPlan {
   yearlyPriceCents: number | null;
   freeStorageBytes: number | null;
   premiumStorageBytes: number | null;
+  freeDailyAyahMessages: number;
   isActive: boolean;
   onSale: boolean;
 }
@@ -23,6 +30,7 @@ export interface PremiumPlanUpdate {
   yearlyPriceCents: number | null;
   freeStorageBytes: number | null;
   premiumStorageBytes: number | null;
+  freeDailyAyahMessages: number;
   isActive: boolean;
 }
 

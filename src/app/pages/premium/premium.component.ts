@@ -19,16 +19,38 @@ type PlanDraft = {
   yearlyRands: string;
   freeStorageGb: string;
   premiumStorageGb: string;
+  freeDailyMessages: string;
   features: Record<PremiumFeatureKey, boolean>;
 };
 
-const FEATURE_OPTIONS: { key: PremiumFeatureKey; label: string; hint: string }[] = [
-  { key: 'ayah_voice_calls', label: 'Voice calls with Ayah', hint: 'Text chat with Ayah stays free.' },
-  { key: 'extra_storage', label: 'More document storage', hint: 'Uses the storage sizes below.' },
+type FeatureOption = { key: PremiumFeatureKey; label: string; hint: string; group: 'Ayah' | 'Health' };
+
+const FEATURE_OPTIONS: FeatureOption[] = [
+  { group: 'Ayah', key: 'ayah_voice_calls', label: 'Voice calls with Ayah', hint: 'Text chat with Ayah stays free.' },
   {
+    group: 'Ayah',
+    key: 'ayah_natural_voice',
+    label: "Ayah's natural voice",
+    hint: "Ayah's lifelike voice when she speaks. Free Warriors hear the standard voice.",
+  },
+  {
+    group: 'Ayah',
+    key: 'ayah_unlimited_chat',
+    label: 'Unlimited chat with Ayah',
+    hint: 'Free Warriors get the daily allowance below. Urgent and crisis messages always go through.',
+  },
+  {
+    group: 'Ayah',
+    key: 'ayah_photo_questions',
+    label: 'Send photos to Ayah',
+    hint: 'Photos of pills, meals or letters in chat. Free Warriors can describe them in words.',
+  },
+  { group: 'Health', key: 'extra_storage', label: 'More document storage', hint: 'Uses the storage sizes below.' },
+  {
+    group: 'Health',
     key: 'advanced_insights',
     label: 'Weekly reports and health insights',
-    hint: 'Weekly adherence report and wearable insights. Daily readings stay free.',
+    hint: 'Weekly adherence report and wearable trends. Daily readings stay free.',
   },
 ];
 
@@ -68,7 +90,10 @@ export class PremiumComponent implements OnInit {
   canManage = false;
   planError: string | null = null;
   subscribersError: string | null = null;
-  readonly featureOptions = FEATURE_OPTIONS;
+  readonly featureGroups = (['Ayah', 'Health'] as const).map((group) => ({
+    group,
+    options: FEATURE_OPTIONS.filter((option) => option.group === group),
+  }));
 
   constructor(
     private djangoApi: DjangoApiService,
@@ -123,8 +148,12 @@ export class PremiumComponent implements OnInit {
       yearlyRands: plan.yearlyPriceCents != null ? String(plan.yearlyPriceCents / 100) : '',
       freeStorageGb: plan.freeStorageBytes != null ? String(+(plan.freeStorageBytes / GB).toFixed(2)) : '',
       premiumStorageGb: plan.premiumStorageBytes != null ? String(+(plan.premiumStorageBytes / GB).toFixed(2)) : '',
+      freeDailyMessages: String(plan.freeDailyAyahMessages ?? 20),
       features: {
         ayah_voice_calls: enabled.has('ayah_voice_calls'),
+        ayah_natural_voice: enabled.has('ayah_natural_voice'),
+        ayah_unlimited_chat: enabled.has('ayah_unlimited_chat'),
+        ayah_photo_questions: enabled.has('ayah_photo_questions'),
         extra_storage: enabled.has('extra_storage'),
         advanced_insights: enabled.has('advanced_insights'),
       },
@@ -147,6 +176,10 @@ export class PremiumComponent implements OnInit {
     return Math.round(gb * GB);
   }
 
+  get selectedCount(): number {
+    return this.draft ? Object.values(this.draft.features).filter(Boolean).length : 0;
+  }
+
   get draftReadyForSale(): boolean {
     return !!this.draft && (this.draft.monthlyRands.trim() !== '' || this.draft.yearlyRands.trim() !== '');
   }
@@ -156,13 +189,17 @@ export class PremiumComponent implements OnInit {
     if (putOnSale === false && !confirm('Take Premium off sale? Warriors will no longer be able to buy it, and locked features unlock for everyone. Current subscribers keep Premium.')) {
       return;
     }
-    if (putOnSale === true && !confirm('Put Premium on sale? Voice calls, extra storage and insights lock for Warriors who do not have Premium.')) {
+    if (putOnSale === true && !confirm('Put Premium on sale? The features ticked below lock for Warriors who do not have Premium.')) {
       return;
     }
     let patch;
     try {
       const features = (Object.keys(this.draft.features) as PremiumFeatureKey[]).filter((k) => this.draft!.features[k]);
       if (features.length === 0) throw new Error('Choose at least one Premium feature.');
+      const daily = Number(this.draft.freeDailyMessages.trim());
+      if (!Number.isInteger(daily) || daily < 1 || daily > 500) {
+        throw new Error('Free messages a day must be a whole number from 1 to 500.');
+      }
       patch = {
         name: this.draft.name.trim(),
         description: this.draft.description.trim(),
@@ -171,6 +208,7 @@ export class PremiumComponent implements OnInit {
         yearlyPriceCents: this.toCents(this.draft.yearlyRands, 'Yearly price'),
         freeStorageBytes: this.toBytes(this.draft.freeStorageGb, 'Free storage'),
         premiumStorageBytes: this.toBytes(this.draft.premiumStorageGb, 'Premium storage'),
+        freeDailyAyahMessages: daily,
         ...(putOnSale === undefined ? {} : { isActive: putOnSale }),
       };
     } catch (err) {

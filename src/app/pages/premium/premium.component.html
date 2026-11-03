@@ -85,14 +85,37 @@
         </div>
 
         <fieldset class="premium-features">
-          <legend class="ops-field__label">Included in Premium</legend>
-          @for (option of featureOptions; track option.key) {
-            <label class="premium-feature">
-              <input type="checkbox" [(ngModel)]="draft.features[option.key]" [disabled]="!canManage" />
-              <span>
-                <span class="premium-feature__label">{{ option.label }}</span>
-                <span class="premium-muted">{{ option.hint }}</span>
-              </span>
+          <legend class="ops-field__label">What Premium includes ({{ selectedCount }} of 6)</legend>
+          <p class="premium-muted premium-features__intro">
+            Ticked features are paid. Everything else stays free for every Warrior. Medication reminders, records,
+            appointments, messaging a doctor and crisis help are always free.
+          </p>
+          <div class="premium-feature-groups">
+            @for (group of featureGroups; track group.group) {
+              <div class="premium-feature-group">
+                <p class="premium-feature-group__title">{{ group.group }}</p>
+                @for (option of group.options; track option.key) {
+                  <label class="premium-feature" [class.premium-feature--on]="draft.features[option.key]">
+                    <input type="checkbox" [(ngModel)]="draft.features[option.key]" [disabled]="!canManage" />
+                    <span>
+                      <span class="premium-feature__label">{{ option.label }}</span>
+                      <span class="premium-muted">{{ option.hint }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+          @if (draft.features.ayah_unlimited_chat) {
+            <label class="ops-field premium-daily">
+              <span class="ops-field__label">Free messages to Ayah a day</span>
+              <input
+                class="ops-input"
+                inputmode="numeric"
+                [(ngModel)]="draft.freeDailyMessages"
+                [disabled]="!canManage"
+              />
+              <span class="ops-field__hint">For Warriors without Premium. Resets every day at midnight.</span>
             </label>
           }
         </fieldset>
