@@ -48,6 +48,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
   pageIndex = 1;
   pageSize = 20;
   selectedId: string | null = null;
+  detailModalVisible = false;
   flash: string | null = null;
 
   private knownIds = new Set<string>();
@@ -160,10 +161,17 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   selectOrder(id: string): void {
     this.selectedId = id;
+    this.detailModalVisible = true;
   }
 
   clearSelection(): void {
+    this.detailModalVisible = false;
     this.selectedId = null;
+  }
+
+  onDetailModalVisibleChange(visible: boolean): void {
+    this.detailModalVisible = visible;
+    if (!visible) this.selectedId = null;
   }
 
   sourceLabel(source?: string | null): string {

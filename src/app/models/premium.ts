@@ -4,7 +4,11 @@ export type PremiumFeatureKey =
   | 'ayah_unlimited_chat'
   | 'ayah_photo_questions'
   | 'extra_storage'
-  | 'advanced_insights';
+  | 'advanced_insights'
+  | 'ayah_saved_memory'
+  | 'family_caregivers'
+  | 'prevention_health_check'
+  | 'professional_care_search';
 
 export interface PremiumPlan {
   id: string;

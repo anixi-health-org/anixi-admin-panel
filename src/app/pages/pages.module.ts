@@ -8,7 +8,7 @@ import { DoctorVerificationComponent } from './doctor-verification/doctor-verifi
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import {NzIconModule} from 'ng-zorro-antd/icon';
-import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
+import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, Receipt, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
 import {NzAvatarModule} from 'ng-zorro-antd/avatar';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ApplicationDetailsComponent } from './application-details/application-details.component'
@@ -99,7 +99,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
       ShieldCheck, Sparkles, Download, ExternalLink, Search, Calendar,
       ClipboardList, CheckCircle, FilePen, Clock, ChartColumn, BarChart3,
       ScrollText, Shield, Building2, Store, Upload, ShoppingBag, Heart,
-      Paperclip, SendHorizontal, X, Handshake
+      Paperclip, SendHorizontal, Receipt, X, Handshake
     }),
     NzButtonComponent,
     NgxEchartsDirective,

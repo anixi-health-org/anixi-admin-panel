@@ -65,7 +65,34 @@
     </section>
   }
 
-  <div class="dashboard-grid">
+  <section class="dashboard-quick-section" aria-labelledby="dashboard-quick-heading">
+    <div class="dashboard-quick-section__head">
+      <div>
+        <p class="ops-section-label">Shortcuts</p>
+        <h2 id="dashboard-quick-heading" class="dashboard-quick-section__title">Quick actions</h2>
+      </div>
+    </div>
+    <div class="quick-actions">
+      @for (action of quickActions; track action.id) {
+        <button
+          type="button"
+          class="quick-action"
+          [class.quick-action--primary]="action.primary"
+          (click)="go(action.route, action.queryParams)"
+        >
+          <span class="quick-action__icon" aria-hidden="true">
+            <lucide-icon [name]="action.icon"></lucide-icon>
+          </span>
+          <span class="quick-action__copy">
+            <span class="quick-action__label">{{ action.label }}</span>
+            <span class="quick-action__description">{{ action.description }}</span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="dashboard-grid dashboard-grid--stack">
     <section class="ops-panel attention-panel">
       <div class="ops-panel__header">
         <div>
@@ -111,33 +138,6 @@
               </span>
             </button>
           }
-        }
-      </div>
-    </section>
-
-    <section class="ops-panel quick-actions-panel">
-      <div class="ops-panel__header">
-        <div>
-          <p class="ops-section-label">Shortcuts</p>
-          <h2 class="ops-panel__title">Quick actions</h2>
-        </div>
-      </div>
-      <div class="quick-actions">
-        @for (action of quickActions; track action.id) {
-          <button
-            type="button"
-            class="quick-action"
-            [class.quick-action--primary]="action.primary"
-            (click)="go(action.route, action.queryParams)"
-          >
-            <span class="quick-action__icon" aria-hidden="true">
-              <lucide-icon [name]="action.icon"></lucide-icon>
-            </span>
-            <span class="quick-action__copy">
-              <span class="quick-action__label">{{ action.label }}</span>
-              <span class="quick-action__description">{{ action.description }}</span>
-            </span>
-          </button>
         }
       </div>
     </section>

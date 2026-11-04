@@ -1,10 +1,12 @@
-<div class="ops-page patient-import-page">
-  <header class="ops-page-header">
-    <div class="ops-page-header__copy">
-      <p class="ops-page-header__eyebrow">Clinical operations</p>
-      <h1 class="ops-page-header__title">Patient bulk import</h1>
-    </div>
-  </header>
+<div class="ops-page patient-import-page" [class.patient-import-page--embedded]="embedded">
+  @if (!embedded) {
+    <header class="ops-page-header">
+      <div class="ops-page-header__copy">
+        <p class="ops-page-header__eyebrow">Clinical operations</p>
+        <h1 class="ops-page-header__title">Patient bulk import</h1>
+      </div>
+    </header>
+  }
 
   <section class="ops-panel import-upload-panel">
     <div class="ops-panel__header">

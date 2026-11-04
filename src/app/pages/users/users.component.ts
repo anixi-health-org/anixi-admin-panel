@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import {
   BehaviorSubject,
@@ -68,9 +68,12 @@ export class UsersComponent implements OnInit, OnDestroy {
   pageIndex = 1;
   pageSize = 25;
   selectedUser: PlatformUser | null = null;
+  detailModalVisible = false;
   isUpdating = false;
   isEditingContact = false;
   canEditContact = false;
+  canImportPatients = false;
+  importModalVisible = false;
   contactDisplayName = '';
   contactEmail = '';
   contactPhone = '';
@@ -94,11 +97,13 @@ export class UsersComponent implements OnInit, OnDestroy {
     private fireStoreService: FirestoreService,
     private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
     private notification: NzNotificationService
   ) {}
 
   ngOnInit(): void {
     this.canEditContact = this.authService.hasPermission('editUserContact');
+    this.canImportPatients = this.authService.hasPermission('manageUsers');
     this.sub.add(
       this.route.queryParamMap.subscribe((params) => {
         const q = params.get('q');
@@ -106,6 +111,15 @@ export class UsersComponent implements OnInit, OnDestroy {
         const role = params.get('role') as UserRoleFilter | null;
         if (role && this.roleFilters.some((filter) => filter.value === role)) {
           this.roleFilter.setValue(role);
+        }
+        if (params.get('import') === '1' && this.canImportPatients) {
+          this.importModalVisible = true;
+          void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { import: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
         }
       })
     );
@@ -320,11 +334,21 @@ export class UsersComponent implements OnInit, OnDestroy {
     this.selectedUser = user;
     this.isEditingContact = false;
     this.syncContactForm(user);
+    this.detailModalVisible = true;
   }
 
   clearSelection(): void {
+    this.detailModalVisible = false;
     this.selectedUser = null;
     this.isEditingContact = false;
+  }
+
+  onDetailModalVisibleChange(visible: boolean): void {
+    this.detailModalVisible = visible;
+    if (!visible) {
+      this.selectedUser = null;
+      this.isEditingContact = false;
+    }
   }
 
   startContactEdit(): void {
@@ -403,6 +427,19 @@ export class UsersComponent implements OnInit, OnDestroy {
     } finally {
       this.isUpdating = false;
     }
+  }
+
+  openPatientImport(): void {
+    if (!this.canImportPatients) return;
+    this.importModalVisible = true;
+  }
+
+  closePatientImport(): void {
+    this.importModalVisible = false;
+  }
+
+  onImportModalVisibleChange(visible: boolean): void {
+    this.importModalVisible = visible;
   }
 
   async setAccountStatus(status: 'on_hold' | 'suspended' | 'active'): Promise<void> {

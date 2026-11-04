@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DjangoApiService } from '../../services/django-api.service';
 
 type Practice = {
@@ -29,6 +29,9 @@ type ImportJob = {
   styleUrl: './patient-import.component.css',
 })
 export class PatientImportComponent implements OnInit, OnDestroy {
+  /** When true, hides the standalone page header (e.g. inside Users modal). */
+  @Input() embedded = false;
+
   practices: Practice[] = [];
   selectedPracticeId = '';
   jobs: ImportJob[] = [];

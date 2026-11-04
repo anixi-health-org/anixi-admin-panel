@@ -12,7 +12,6 @@ import {
   tap,
 } from 'rxjs';
 import { FirestoreService } from '../../services/firestore.service';
-import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   doctorMatchesSearch,
   getDoctorDisplayName,
@@ -64,14 +63,14 @@ export class DoctorVerificationComponent implements OnInit, OnDestroy {
   pageIndex = 1;
   pageSize = 20;
   private sub = new Subscription();
-  isResponsive = false;
+  detailModalVisible = false;
+  selectedDoctorTitle = '';
   /** Doctors whose profile URL failed to load (403/404) — show initials instead. */
   private failedProfilePhotoIds = new Set<string>();
 
   constructor(
     public utilFunctions: UtilFunctions,
     private fireStoreService: FirestoreService,
-    private breakPoint: BreakpointObserver,
     private route: ActivatedRoute
   ) {}
 
@@ -136,12 +135,6 @@ export class DoctorVerificationComponent implements OnInit, OnDestroy {
         doctors.filter((d) => normalizeVerificationStatus(d.verificationStatus) === 'on_hold')
           .length
       )
-    );
-
-    this.sub.add(
-      this.breakPoint.observe('(max-width:980px)').subscribe((result) => {
-        this.isResponsive = result.matches;
-      })
     );
 
     this.sub.add(
@@ -217,10 +210,21 @@ export class DoctorVerificationComponent implements OnInit, OnDestroy {
 
   setSelectedDoctor(doctor: any): void {
     this.selectedDoctorId = doctor.id;
-    if (!this.isResponsive) {
-      window.scroll({ behavior: 'smooth', top: 0, left: 0 });
-    } else {
-      window.scroll({ behavior: 'smooth', top: document.body.scrollHeight, left: 0 });
+    this.selectedDoctorTitle = this.doctorName(doctor);
+    this.detailModalVisible = true;
+  }
+
+  closeDetailModal(): void {
+    this.detailModalVisible = false;
+    this.selectedDoctorId = null;
+    this.selectedDoctorTitle = '';
+  }
+
+  onDetailModalVisibleChange(visible: boolean): void {
+    this.detailModalVisible = visible;
+    if (!visible) {
+      this.selectedDoctorId = null;
+      this.selectedDoctorTitle = '';
     }
   }
 }

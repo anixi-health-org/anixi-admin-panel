@@ -12,7 +12,6 @@ import { EstablishmentsComponent } from './establishments/establishments.compone
 import { NotificationsComponent } from './notifications/notifications.component';
 import { MarketplacePartnersComponent } from './marketplace-partners/marketplace-partners.component';
 import { CorporatesInsurancesComponent } from './corporates-insurances/corporates-insurances.component';
-import { PatientImportComponent } from './patient-import/patient-import.component';
 import { AyahOpsComponent } from './ayah-ops/ayah-ops.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
@@ -23,6 +22,8 @@ import { PremiumComponent } from './premium/premium.component';
 import { OrdersComponent } from './orders/orders.component';
 import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.component';
 import { authGuard } from '../guards/auth.guard';
+import { adminPermissionGuard } from '../guards/admin-permission.guard';
+import { patientImportRedirectGuard } from '../guards/patient-import-redirect.guard';
 import { guestGuard } from '../guards/guest.guard';
 
 const routes: Routes = [
@@ -38,25 +39,77 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: DashboardComponent },
-      { path: 'content', component: ContentComponent },
-      { path: 'content/new', component: ContentEditorComponent },
-      { path: 'content/:id/edit', component: ContentEditorComponent },
-      { path: 'doctor-verification', component: DoctorVerificationComponent },
-      { path: 'establishments', component: EstablishmentsComponent },
-      { path: 'marketplace-partners', component: MarketplacePartnersComponent },
+      {
+        path: 'content',
+        component: ContentComponent,
+        canActivate: [adminPermissionGuard('manageContent')],
+      },
+      {
+        path: 'content/new',
+        component: ContentEditorComponent,
+        canActivate: [adminPermissionGuard('manageContent')],
+      },
+      {
+        path: 'content/:id/edit',
+        component: ContentEditorComponent,
+        canActivate: [adminPermissionGuard('manageContent')],
+      },
+      {
+        path: 'doctor-verification',
+        component: DoctorVerificationComponent,
+        canActivate: [adminPermissionGuard('verifyDoctors')],
+      },
+      {
+        path: 'establishments',
+        component: EstablishmentsComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
+      {
+        path: 'marketplace-partners',
+        component: MarketplacePartnersComponent,
+        canActivate: [adminPermissionGuard('manageCatalog')],
+      },
       { path: 'corporates-insurances', component: CorporatesInsurancesComponent },
-      { path: 'patient-import', component: PatientImportComponent },
+      {
+        path: 'patient-import',
+        canActivate: [patientImportRedirectGuard],
+        children: [],
+      },
       { path: 'ayah', component: AyahOpsComponent },
       { path: 'certificat-viewer', component: PdfViewerComponent },
-      { path: 'users', component: UsersComponent },
+      {
+        path: 'users',
+        component: UsersComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
       { path: 'notifications', component: NotificationsComponent },
       { path: 'analytics', component: AnalyticsComponent },
       { path: 'orders', component: OrdersComponent },
-      { path: 'audit-log', component: AuditLogComponent },
-      { path: 'team-access', component: TeamAccessComponent },
-      { path: 'pending-activations', component: PendingActivationsComponent },
-      { path: 'invite-tracking', component: InviteTrackingComponent },
-      { path: 'premium', component: PremiumComponent },
+      {
+        path: 'audit-log',
+        component: AuditLogComponent,
+        canActivate: [adminPermissionGuard('viewAudit')],
+      },
+      {
+        path: 'team-access',
+        component: TeamAccessComponent,
+        canActivate: [adminPermissionGuard('manageTeam')],
+      },
+      {
+        path: 'pending-activations',
+        component: PendingActivationsComponent,
+        canActivate: [adminPermissionGuard('sendActivationReminders', 'manageUsers')],
+      },
+      {
+        path: 'invite-tracking',
+        component: InviteTrackingComponent,
+        canActivate: [adminPermissionGuard('sendActivationReminders', 'manageUsers')],
+      },
+      {
+        path: 'premium',
+        component: PremiumComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
       { path: 'medical-schemes', component: MedicalSchemesComponent },
     ],
   },

@@ -23,7 +23,9 @@ type PlanDraft = {
   features: Record<PremiumFeatureKey, boolean>;
 };
 
-type FeatureOption = { key: PremiumFeatureKey; label: string; hint: string; group: 'Ayah' | 'Health' };
+type FeatureGroup = 'Ayah' | 'Health' | 'Care';
+
+type FeatureOption = { key: PremiumFeatureKey; label: string; hint: string; group: FeatureGroup };
 
 const FEATURE_OPTIONS: FeatureOption[] = [
   { group: 'Ayah', key: 'ayah_voice_calls', label: 'Voice calls with Ayah', hint: 'Text chat with Ayah stays free.' },
@@ -51,6 +53,30 @@ const FEATURE_OPTIONS: FeatureOption[] = [
     key: 'advanced_insights',
     label: 'Weekly reports and health insights',
     hint: 'Weekly adherence report and wearable trends. Daily readings stay free.',
+  },
+  {
+    group: 'Ayah',
+    key: 'ayah_saved_memory',
+    label: "Ayah's saved memories & summary",
+    hint: 'See and manage what Ayah remembers about you. Chat with Ayah stays free.',
+  },
+  {
+    group: 'Care',
+    key: 'family_caregivers',
+    label: 'Invite family caregivers',
+    hint: 'Nominate family by email so they can follow your care in the app.',
+  },
+  {
+    group: 'Care',
+    key: 'prevention_health_check',
+    label: 'Prevention health check',
+    hint: 'Diabetes risk questionnaire and personal score. Clinic screening days stay free.',
+  },
+  {
+    group: 'Care',
+    key: 'professional_care_search',
+    label: 'Find professional caregivers',
+    hint: 'Browse verified professional carers on Anixi.',
   },
 ];
 
@@ -90,7 +116,8 @@ export class PremiumComponent implements OnInit {
   canManage = false;
   planError: string | null = null;
   subscribersError: string | null = null;
-  readonly featureGroups = (['Ayah', 'Health'] as const).map((group) => ({
+  readonly totalFeatureOptions = FEATURE_OPTIONS.length;
+  readonly featureGroups = (['Ayah', 'Health', 'Care'] as const).map((group) => ({
     group,
     options: FEATURE_OPTIONS.filter((option) => option.group === group),
   }));
@@ -149,14 +176,9 @@ export class PremiumComponent implements OnInit {
       freeStorageGb: plan.freeStorageBytes != null ? String(+(plan.freeStorageBytes / GB).toFixed(2)) : '',
       premiumStorageGb: plan.premiumStorageBytes != null ? String(+(plan.premiumStorageBytes / GB).toFixed(2)) : '',
       freeDailyMessages: String(plan.freeDailyAyahMessages ?? 20),
-      features: {
-        ayah_voice_calls: enabled.has('ayah_voice_calls'),
-        ayah_natural_voice: enabled.has('ayah_natural_voice'),
-        ayah_unlimited_chat: enabled.has('ayah_unlimited_chat'),
-        ayah_photo_questions: enabled.has('ayah_photo_questions'),
-        extra_storage: enabled.has('extra_storage'),
-        advanced_insights: enabled.has('advanced_insights'),
-      },
+      features: Object.fromEntries(
+        FEATURE_OPTIONS.map((option) => [option.key, enabled.has(option.key)]),
+      ) as Record<PremiumFeatureKey, boolean>,
     };
   }
 

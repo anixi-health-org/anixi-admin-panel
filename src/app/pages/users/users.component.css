@@ -324,18 +324,6 @@
   color: #8a968e;
 }
 
-.users-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 1100px) {
-  .users-layout--detail {
-    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
-  }
-}
-
 .users-contact-form {
   display: grid;
   gap: 0.75rem;
@@ -370,6 +358,32 @@
   font-size: 0.8125rem;
   line-height: 1.45;
   color: #4a5c52;
+}
+
+.users-import-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.users-import-btn lucide-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.users-filters-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.users-directory-search {
+  width: min(100%, 20rem);
+  flex-shrink: 0;
 }
 
 .users-filters-wrap {

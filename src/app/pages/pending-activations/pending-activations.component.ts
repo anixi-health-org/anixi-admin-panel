@@ -185,8 +185,9 @@ export class PendingActivationsComponent implements OnInit {
 
   async loadAll(): Promise<void> {
     this.isLoading = true;
+    void this.loadTemplates();
     try {
-      await Promise.all([this.loadRows(), this.loadTemplates()]);
+      await this.loadRows();
     } finally {
       this.isLoading = false;
     }
@@ -194,7 +195,7 @@ export class PendingActivationsComponent implements OnInit {
 
   async loadRows(): Promise<void> {
     try {
-      const data = await this.djangoApi.listPendingActivations({ limit: 1000 });
+      const data = await this.djangoApi.listPendingActivations({ limit: 500 });
       this.rows = (data ?? []).map((row) => this.mapRow(row));
       this.pageIndex = 1;
       this.selectedIds.clear();

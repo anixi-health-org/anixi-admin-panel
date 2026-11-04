@@ -145,3 +145,72 @@
   font-size: 0.875rem;
   color: #1f2a26;
 }
+
+.establishments-members--rich li {
+  align-items: flex-start;
+}
+
+.establishments-member-name {
+  display: block;
+  font-weight: 600;
+}
+
+.establishments-member-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.establishments-table-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: #65758b;
+  font-weight: 400;
+}
+
+.establishments-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #3a5047;
+}
+
+.establishments-locations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.establishments-locations li {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #eef2ef;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+
+.establishments-location-address {
+  margin: 0.35rem 0 0;
+  color: #65758b;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.establishments-logo-wrap {
+  margin-bottom: 0.85rem;
+}
+
+.establishments-logo {
+  max-height: 3.5rem;
+  max-width: 12rem;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #eef2ef;
+  padding: 0.35rem;
+  background: #fff;
+}
