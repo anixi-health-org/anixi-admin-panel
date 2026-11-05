@@ -48,6 +48,9 @@ export type WhatsappReachabilityStatus =
 // One request sends up to this many WhatsApp reminders; the server sends larger selections in the background.
 const BULK_WHATSAPP_INLINE = 250;
 
+// The API returns the newest pending patients only (no offset); 1000 is its maximum.
+const PENDING_LOAD_LIMIT = 1000;
+
 @Component({
   selector: 'app-pending-activations',
   standalone: false,
@@ -56,6 +59,11 @@ const BULK_WHATSAPP_INLINE = 250;
 })
 export class PendingActivationsComponent implements OnInit {
   rows: PendingActivationRow[] = [];
+  /** Pending patients on the platform (server count), which can exceed the rows loaded. */
+  totalPending = 0;
+  /** True when older pending patients exist beyond the rows loaded. */
+  truncated = false;
+  readonly loadLimit = PENDING_LOAD_LIMIT;
   pageIndex = 1;
   pageSize = 25;
   templates: CrmEmailTemplate[] = [];
@@ -195,8 +203,12 @@ export class PendingActivationsComponent implements OnInit {
 
   async loadRows(): Promise<void> {
     try {
-      const data = await this.djangoApi.listPendingActivations({ limit: 500 });
-      this.rows = (data ?? []).map((row) => this.mapRow(row));
+      const page = await this.djangoApi.listPendingActivationsWithTotal({
+        limit: PENDING_LOAD_LIMIT,
+      });
+      this.rows = page.rows.map((row) => this.mapRow(row));
+      this.totalPending = Math.max(page.total, this.rows.length);
+      this.truncated = page.truncated;
       this.pageIndex = 1;
       this.selectedIds.clear();
     } catch (error) {
@@ -290,7 +302,12 @@ export class PendingActivationsComponent implements OnInit {
   /** Larger WhatsApp sends go out in the background, in batches of 250. */
   get sendsInBackground(): boolean {
     if (!this.remindsViaWhatsapp) return false;
-    const count = this.selectedIds.size > 0 ? this.selectedIds.size : this.remindableCount;
+    const count =
+      this.selectedIds.size > 0
+        ? this.selectedIds.size
+        : this.truncated
+          ? this.totalPending
+          : this.remindableCount;
     return count > BULK_WHATSAPP_INLINE;
   }
 
@@ -331,7 +348,11 @@ export class PendingActivationsComponent implements OnInit {
     if (this.isSending) return 'Sending…';
     const count = this.selectedIds.size > 0 ? this.selectedIds.size : this.remindableCount;
     const scope =
-      this.selectedIds.size > 0 ? `selected (${count})` : `all (${count})`;
+      this.selectedIds.size > 0
+        ? `selected (${count})`
+        : this.truncated
+          ? `all ${this.totalPending} pending`
+          : `all (${count})`;
     if (this.reminderChannel === 'email') {
       return `Send email to ${scope}`;
     }
@@ -502,36 +523,51 @@ export class PendingActivationsComponent implements OnInit {
 
   async remindSelected(): Promise<void> {
     if (!this.canRemind || this.selectedIds.size === 0) return;
-    await this.sendReminders(Array.from(this.selectedIds));
+    const patientIds = Array.from(this.selectedIds);
+    await this.sendReminders({ patientIds, count: patientIds.length });
   }
 
   async remindAll(): Promise<void> {
     if (!this.canRemind) return;
-    // The patients listed here, not every pending patient on the platform.
+    if (this.truncated) {
+      // Older pending patients are not loaded here, so let the server select everyone.
+      // It skips patients who already activated or cannot be reached on this channel.
+      await this.sendReminders({ all: true, count: this.totalPending });
+      return;
+    }
     const ids = this.rows.filter((row) => this.rowRemindable(row)).map((row) => row.patientId);
     if (ids.length === 0) return;
-    await this.sendReminders(ids);
+    await this.sendReminders({ patientIds: ids, count: ids.length });
   }
 
-  private async sendReminders(patientIds: string[]): Promise<void> {
+  private async sendReminders(
+    target: { patientIds: string[]; count: number } | { all: true; count: number },
+  ): Promise<void> {
+    const count = target.count;
+    const isAll = 'all' in target;
     if (
-      patientIds.length > BULK_WHATSAPP_INLINE &&
-      !window.confirm(`Send activation reminders to ${patientIds.length} patients?`)
+      (isAll || count > BULK_WHATSAPP_INLINE) &&
+      !window.confirm(
+        isAll
+          ? `Send activation reminders to all ${count} pending patients? ` +
+              'Patients without a usable contact for this channel are skipped.'
+          : `Send activation reminders to ${count} patients?`,
+      )
     ) {
       return;
     }
     this.isSending = true;
     try {
       const result = await this.djangoApi.remindPendingActivations({
-        patientIds,
+        ...(isAll ? { all: true } : { patientIds: target.patientIds }),
         templateId: this.selectedTemplateId || undefined,
         channel: this.reminderChannel,
       });
       if (result?.queued) {
-        const count = result.queuedCount ?? patientIds.length;
+        const queued = result.queuedCount ?? count;
         this.notification.success(
           'Reminders are on their way',
-          `Sending to ${count} patients in the background, in batches of ${BULK_WHATSAPP_INLINE}. ` +
+          `Sending to ${queued} patients in the background, in batches of ${BULK_WHATSAPP_INLINE}. ` +
             'Refresh in a few minutes to see Last reminded update.',
           SUCCESS_NOTIFICATION_BOX_POSITION,
         );

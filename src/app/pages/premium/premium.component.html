@@ -80,11 +80,17 @@
           </label>
           <label class="ops-field">
             <span class="ops-field__label">Monthly price (rand)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" />
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.monthlyRands)" />
+            @if (priceError(draft.monthlyRands); as message) {
+              <span class="ops-field__error" role="alert">{{ message }}</span>
+            }
           </label>
           <label class="ops-field">
             <span class="ops-field__label">Yearly price (rand)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" />
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.yearlyRands)" />
+            @if (priceError(draft.yearlyRands); as message) {
+              <span class="ops-field__error" role="alert">{{ message }}</span>
+            }
           </label>
           <label class="ops-field">
             <span class="ops-field__label">Free document storage (GB)</span>

@@ -20,11 +20,14 @@
         [disabled]="step.stage === '' || isLoading"
         (click)="focusStage(step.stage)"
         [attr.aria-pressed]="step.stage !== '' && stage === step.stage"
+        [attr.title]="step.stage ? 'List patients currently at: ' + currentlyAtLabel(step.stage) : null"
       >
         <p class="ops-metric__label">{{ step.label }}</p>
         <p class="ops-metric__value">{{ summary ? metricValue(step) : '...' }}</p>
         <p class="ops-metric__hint">
-          @if (step.key !== 'invited' && summary?.invited) {
+          @if (step.stage !== '' && stage === step.stage && !isLoading) {
+            {{ total }} currently here
+          } @else if (step.key !== 'invited' && summary?.invited) {
             {{ share(metricValue(step)) }}
           } @else {
             {{ step.hint }}
@@ -33,6 +36,11 @@
       </button>
     }
   </section>
+
+  <p class="invite-funnel__note">
+    Numbers count everyone who reached each step. Click a step to list patients currently at it
+    (their furthest step so far), which can be fewer.
+  </p>
 
   <section class="invite-filters" aria-label="Filters">
     <label class="invite-filters__field invite-filters__field--search">
@@ -46,7 +54,7 @@
       />
     </label>
     <label class="invite-filters__field">
-      <span class="invite-filters__label">Step</span>
+      <span class="invite-filters__label">Currently at</span>
       <select class="invite-filters__input" [(ngModel)]="stage" (ngModelChange)="applyFilters()">
         @for (option of stageOptions; track option.value) {
           <option [ngValue]="option.value">{{ option.label }}</option>
@@ -71,6 +79,15 @@
       </select>
     </label>
   </section>
+
+  @if (stage && !error) {
+    <p class="invite-current-step" role="status">
+      Currently at: <strong>{{ currentlyAtLabel(stage) }}</strong>
+      @if (!isLoading) {
+        · {{ total }} patients
+      }
+    </p>
+  }
 
   <section class="ops-panel">
     @if (error) {

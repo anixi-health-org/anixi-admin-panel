@@ -23,6 +23,17 @@
   box-shadow: 0 0 0 1px var(--anixi-green);
 }
 
+.invite-funnel__note,
+.invite-current-step {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--anixi-text-secondary);
+}
+
+.invite-current-step strong {
+  color: var(--anixi-text);
+}
+
 .invite-filters {
   display: grid;
   grid-template-columns: 1fr;

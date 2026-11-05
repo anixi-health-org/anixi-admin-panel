@@ -37,6 +37,8 @@ type OrgForm = {
 
 /** Mirrors apps/sponsors/services/plans.py. */
 const PILOT_MAX_EMPLOYEES = 500;
+/** The admin sponsor list endpoints return at most this many rows (no paging yet). */
+const ADMIN_LIST_CAP = 200;
 const TIER_OPTIONS = [
   { value: '', label: 'No tier (all features)' },
   { value: '1', label: 'Tier 1 Digital Health Access' },
@@ -381,6 +383,20 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
   get pendingApplicationCount(): number {
     return this.pendingApplicationsTotal;
   }
+
+  /** Pending count for the tab badge; the API caps lists, so a full page means "at least". */
+  get pendingApplicationLabel(): string {
+    return this.atListCap(this.pendingApplicationsTotal)
+      ? `${ADMIN_LIST_CAP}+`
+      : String(this.pendingApplicationsTotal);
+  }
+
+  /** True when a list hit the server cap, so more rows may exist than are shown. */
+  atListCap(length: number): boolean {
+    return length >= ADMIN_LIST_CAP;
+  }
+
+  readonly listCap = ADMIN_LIST_CAP;
 
   async loadApplications(): Promise<void> {
     this.applicationsLoading = true;

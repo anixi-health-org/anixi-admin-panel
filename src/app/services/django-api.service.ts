@@ -754,6 +754,26 @@ export class DjangoApiService {
     );
   }
 
+  /**
+   * Latest pending activations plus the real platform total. The API has no offset,
+   * so `truncated` means older patients exist beyond `limit` (max 1000).
+   */
+  async listPendingActivationsWithTotal(params?: { practiceId?: string; limit?: number }) {
+    const qs = new URLSearchParams({ includeTotal: '1' });
+    if (params?.practiceId) qs.set('practiceId', params.practiceId);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const { data, metadata } = await this.requestEnvelope<Array<Record<string, unknown>>>(
+      `/api/v1/auth/admin/pending-activations/?${qs.toString()}`,
+    );
+    const rows = data ?? [];
+    const total = Number(metadata?.['total']);
+    return {
+      rows,
+      total: Number.isFinite(total) ? total : rows.length,
+      truncated: Boolean(metadata?.['truncated']),
+    };
+  }
+
   getPremiumPlan() {
     return this.request<PremiumPlan>('/api/v1/subscriptions/admin/plan/');
   }

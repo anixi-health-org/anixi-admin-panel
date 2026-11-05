@@ -66,6 +66,21 @@ export class InviteTrackingComponent implements OnInit, OnDestroy {
     { key: 'failed', label: 'Not delivered', hint: 'WhatsApp could not deliver', stage: 'failed' },
   ];
 
+  /**
+   * Tile numbers count everyone who ever reached a step (cumulative), but the list
+   * filter shows patients whose furthest step is that one. These labels say so.
+   */
+  readonly currentlyAtLabels: Record<string, string> = {
+    activated: 'Activated',
+    app_opened: 'Opened the app, not activated',
+    link_opened: 'Opened link, no app yet',
+    read: 'Read, no link tap yet',
+    delivered: 'Received, not read yet',
+    sent: 'Sent, no receipt yet',
+    failed: 'Not delivered, no later step',
+    not_activated: 'Not activated yet',
+  };
+
   readonly stageOptions: { value: StageFilter; label: string }[] = [
     { value: '', label: 'Every step' },
     { value: 'not_activated', label: 'Not activated yet' },
@@ -144,7 +159,11 @@ export class InviteTrackingComponent implements OnInit, OnDestroy {
   share(value: number): string {
     const invited = this.summary?.invited ?? 0;
     if (!invited) return '';
-    return `${Math.round((value / invited) * 100)}% of invited`;
+    return `${Math.round((value / invited) * 100)}% of invited reached this`;
+  }
+
+  currentlyAtLabel(stage: StageFilter): string {
+    return stage ? (this.currentlyAtLabels[stage] ?? stage) : '';
   }
 
   metricValue(step: FunnelStep): number {

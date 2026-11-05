@@ -95,6 +95,9 @@ const PROVIDER_LABELS: Record<PremiumSubscriber['provider'], string> = {
   grant: 'Granted',
 };
 
+/** Rand amount: whole number, optional 1-2 decimals with a dot or comma, no thousands separators. */
+const PRICE_PATTERN = /^\d+([.,]\d{1,2})?$/;
+
 @Component({
   selector: 'app-premium',
   standalone: false,
@@ -182,10 +185,21 @@ export class PremiumComponent implements OnInit {
     };
   }
 
+  /** Message for an invalid price, or null when it is empty or valid. */
+  priceError(value: string): string | null {
+    const trimmed = value.trim();
+    if (!trimmed || PRICE_PATTERN.test(trimmed)) return null;
+    return 'Use digits only, with up to two decimals (for example 99 or 99.50). No thousands separators.';
+  }
+
   private toCents(value: string, label: string): number | null {
-    const trimmed = value.trim().replace(',', '.');
+    const trimmed = value.trim();
     if (!trimmed) return null;
-    const amount = Number(trimmed);
+    // "1,000" must not become 1.000: a comma is only accepted as the decimal separator.
+    if (!PRICE_PATTERN.test(trimmed)) {
+      throw new Error(`${label}: ${this.priceError(trimmed)}`);
+    }
+    const amount = Number(trimmed.replace(',', '.'));
     if (!Number.isFinite(amount) || amount < 0) throw new Error(`${label} must be an amount in rand.`);
     return Math.round(amount * 100);
   }

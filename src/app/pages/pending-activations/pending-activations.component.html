@@ -13,7 +13,12 @@
           @if (selectedIds.size > 0) {
             <strong>{{ selectedIds.size }}</strong> selected ·
           }
-          <strong>{{ remindableCount }}</strong> can receive reminders on this channel
+          @if (truncated) {
+            <strong>{{ totalPending }}</strong> pending in total ·
+            <strong>{{ remindableCount }}</strong> of the latest {{ rows.length }} can receive reminders on this channel
+          } @else {
+            <strong>{{ remindableCount }}</strong> can receive reminders on this channel
+          }
         </p>
         @if (selectedIds.size > 0) {
           <button
@@ -130,12 +135,23 @@
     } @else {
       <div class="ops-table-meta">
         <p>
-          <strong>{{ rows.length }}</strong> pending patients ·
-          <strong>{{ remindableCount }}</strong> can receive reminders
+          @if (truncated) {
+            Showing the latest <strong>{{ rows.length }}</strong> of
+            <strong>{{ totalPending }}</strong> pending patients ·
+          } @else {
+            <strong>{{ rows.length }}</strong> pending patients ·
+          }
+          <strong>{{ remindableCount }}</strong> of those shown can receive reminders
           @if (remindableCount < rows.length) {
             · {{ missingContactHint }}
           }
         </p>
+        @if (truncated) {
+          <p>
+            Older pending patients are not listed here. Sending to all reaches every pending
+            patient on the platform, not only the {{ rows.length }} shown.
+          </p>
+        }
       </div>
       <div class="users-table-wrap">
         <table class="users-table">

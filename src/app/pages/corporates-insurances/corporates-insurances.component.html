@@ -18,7 +18,7 @@
       >
         Applications
         @if (pendingApplicationCount > 0) {
-          <span class="marketplace-tab__count">({{ pendingApplicationCount }})</span>
+          <span class="marketplace-tab__count">({{ pendingApplicationLabel }})</span>
         }
       </button>
       <button
@@ -145,6 +145,11 @@
             </tbody>
           </table>
         </div>
+        @if (atListCap(applications.length)) {
+          <p class="ops-table-meta" role="status">
+            Showing the first {{ listCap }} applications. Narrow the filters or search to see the rest.
+          </p>
+        }
         <app-ops-pagination
           [total]="applications.length"
           [pageIndex]="applicationPageIndex"
@@ -263,6 +268,11 @@
             </tbody>
           </table>
         </div>
+        @if (atListCap(organizations.length)) {
+          <p class="ops-table-meta" role="status">
+            Showing the first {{ listCap }} organisations. Narrow the filters or search to see the rest.
+          </p>
+        }
         <app-ops-pagination
           [total]="organizations.length"
           [pageIndex]="orgPageIndex"
@@ -283,7 +293,7 @@
           <p class="ops-section-label">Activation</p>
           <h2 class="ops-panel__title">Sponsored programmes</h2>
         </div>
-        <span class="ops-badge ops-badge--slate">{{ programmes.length }}</span>
+        <span class="ops-badge ops-badge--slate">{{ atListCap(programmes.length) ? listCap + '+' : programmes.length }}</span>
       </div>
       <div class="marketplace-subfilters">
         <div class="marketplace-tablist marketplace-tablist--compact" role="group" aria-label="Programme status">
@@ -427,6 +437,11 @@
             </li>
           }
         </ul>
+        @if (atListCap(programmes.length)) {
+          <p class="ops-table-meta" role="status">
+            Showing the first {{ listCap }} programmes. Narrow the filters or search to see the rest.
+          </p>
+        }
         <app-ops-pagination
           [total]="programmes.length"
           [pageIndex]="programmePageIndex"
