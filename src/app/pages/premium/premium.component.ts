@@ -205,8 +205,13 @@ export class PremiumComponent implements OnInit {
   }
 
   private toBytes(value: string, label: string): number | null {
-    const trimmed = value.trim().replace(',', '.');
-    if (!trimmed) return null;
+    const raw = value.trim().replace(/\s+/g, '');
+    if (!raw) return null;
+    // "1,5" and "1.5" are one and a half GB. "1,500" or "1.000" could be a thousand: ask for a plain number.
+    if (!/^\d+([.,]\d{1,2})?$/.test(raw)) {
+      throw new Error(`${label} must be a number of GB, like 2 or 1.5 (at most two decimals, no thousands separators).`);
+    }
+    const trimmed = raw.replace(',', '.');
     const gb = Number(trimmed);
     if (!Number.isFinite(gb) || gb <= 0) throw new Error(`${label} must be a number of GB.`);
     return Math.round(gb * GB);
