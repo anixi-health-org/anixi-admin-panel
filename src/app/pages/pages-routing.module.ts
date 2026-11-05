@@ -75,7 +75,11 @@ const routes: Routes = [
         canActivate: [patientImportRedirectGuard],
         children: [],
       },
-      { path: 'ayah', component: AyahOpsComponent },
+      {
+        path: 'ayah',
+        component: AyahOpsComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
       { path: 'certificat-viewer', component: PdfViewerComponent },
       {
         path: 'users',

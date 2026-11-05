@@ -63,7 +63,7 @@ const navGroups: NavGroup[] = [
         path: '/premium',
         permissions: ['manageUsers'],
       },
-      { name: 'Ayah', icon: 'sparkles', path: '/ayah' },
+      { name: 'Ayah', icon: 'sparkles', path: '/ayah', permissions: ['manageUsers'] },
     ],
   },
   {
