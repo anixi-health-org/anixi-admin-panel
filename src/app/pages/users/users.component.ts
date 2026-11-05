@@ -4,11 +4,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import {
   BehaviorSubject,
+  catchError,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
   map,
   Observable,
+  of,
   shareReplay,
   startWith,
   Subscription,
@@ -65,6 +67,8 @@ type AdminUserStats = {
 export class UsersComponent implements OnInit, OnDestroy {
   roleFilters = roleFilters;
   isLoadingSkeleton = true;
+  /** Last directory request failed; search, filters and paging keep working. */
+  directoryError: string | null = null;
   pageIndex = 1;
   pageSize = 25;
   selectedUser: PlatformUser | null = null;
@@ -178,24 +182,33 @@ export class UsersComponent implements OnInit, OnDestroy {
         this.isLoadingSkeleton = true;
       }),
       switchMap(([role, q, page, pageSize]) =>
-        this.fireStoreService.getUsersPage({
-          role,
-          q: q || undefined,
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        })
+        this.fireStoreService
+          .getUsersPage({
+            role,
+            q: q || undefined,
+            limit: pageSize,
+            offset: (page - 1) * pageSize,
+          })
+          .pipe(
+            map((result) => ({ ...result, error: null as string | null })),
+            // Catch inside the switchMap so one failed request does not end the stream.
+            catchError((err: unknown) =>
+              of({
+                users: [] as PlatformUser[],
+                total: 0,
+                error:
+                  err instanceof Error && err.message ? err.message : 'Could not load users.',
+              })
+            )
+          )
       ),
-      tap({
-        next: (page) => {
-          this.isLoadingSkeleton = false;
-          if (this.selectedUser) {
-            this.selectedUser =
-              page.users.find((u) => u.id === this.selectedUser?.id) ?? this.selectedUser;
-          }
-        },
-        error: () => {
-          this.isLoadingSkeleton = false;
-        },
+      tap((page) => {
+        this.isLoadingSkeleton = false;
+        this.directoryError = page.error;
+        if (!page.error && this.selectedUser) {
+          this.selectedUser =
+            page.users.find((u) => u.id === this.selectedUser?.id) ?? this.selectedUser;
+        }
       }),
       shareReplay({ bufferSize: 1, refCount: false })
     );
@@ -217,6 +230,10 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   pageItems(users: PlatformUser[] | null): PlatformUser[] {
     return users ?? [];
+  }
+
+  retryDirectory(): void {
+    this.pageIndex$.next(this.pageIndex);
   }
 
   onPageIndexChange(page: number): void {

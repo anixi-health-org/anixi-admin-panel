@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Form, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { COMMUNITIES, displayNotificationMessage, ERROR_NOTIFICATION_BOX_POSITION, markAllFormControlsAsTouched, SUCCESS_NOTIFICATION_BOX_POSITION } from '../../../../const';
@@ -70,6 +71,10 @@ export class ContentComponent implements OnInit, OnDestroy{
   posts: IGroupPost[] = [];
   post!: IGroupPost;
   isDeleted = false;
+  /** Set when the latest poll failed; cleared on the next successful poll. */
+  loadError: string | null = null;
+  postsLoaded = false;
+  private destroyRef = inject(DestroyRef);
 
   constructor(private fb: FormBuilder,
   private notif: NzNotificationService,
@@ -89,7 +94,18 @@ export class ContentComponent implements OnInit, OnDestroy{
       communities: this.fb.array([], Validators.required)
     });
     this.isLoadingSkeleton = true;
-     this.postService.fetchAdminPost(this.authService.getAdminUserId() ?? undefined).subscribe(res => {
+    this.loadError = null;
+    this.postService
+      .watchAdminPosts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+      if (res.error || !res.data) {
+        this.loadError = res.error ?? 'Could not load content.';
+        this.isLoadingSkeleton = false;
+        return;
+      }
+      this.loadError = null;
+      this.postsLoaded = true;
       const data = res.data;
       this.posts = data;
       const library = this.collapseBatches(data);

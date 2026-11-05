@@ -85,6 +85,8 @@ type AdminStats = {
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   isLoading = true;
+  /** Set when the platform totals request failed; metrics are hidden instead of showing zeros. */
+  statsError: string | null = null;
   greetingName = 'Admin';
   greetingLine = 'Good day';
 
@@ -178,36 +180,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.sub.add(
-      this.firestoreService
-        .getAdminStats()
-        .pipe(
-          catchError(() =>
-            of({
-              totalUsers: 0,
-              patients: 0,
-              doctors: 0,
-              clinicAdmins: 0,
-              marketplacePartners: 0,
-              caregivers: 0,
-              admins: 0,
-              pendingActivations: 0,
-              pendingDoctors: 0,
-              verifiedDoctors: 0,
-              pendingMarketplacePartners: 0,
-            } satisfies AdminStats)
-          )
-        )
-        .subscribe({
-          next: (stats) => {
-            this.applyStats(stats as AdminStats);
-            this.isLoading = false;
-          },
-          error: () => {
-            this.isLoading = false;
-          },
-        })
-    );
+    this.loadStats();
 
     // Secondary: activity feed + community post count (does not block KPI paint).
     this.sub.add(
@@ -233,6 +206,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   open(item: AttentionItem): void {
     void this.router.navigate(item.route, { queryParams: item.queryParams });
+  }
+
+  loadStats(): void {
+    this.isLoading = true;
+    this.statsError = null;
+    this.sub.add(
+      this.firestoreService.getAdminStats().subscribe({
+        next: (stats) => {
+          this.applyStats(stats as AdminStats);
+          this.isLoading = false;
+        },
+        error: (err: unknown) => {
+          // Never show zeros as if they were real platform counts.
+          this.statsError =
+            err instanceof Error && err.message ? err.message : 'Could not load platform totals.';
+          this.isLoading = false;
+        },
+      })
+    );
   }
 
   go(path: string, queryParams?: Record<string, string>): void {

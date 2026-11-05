@@ -179,7 +179,20 @@
           <app-ops-page-skeleton variant="table" [rows]="8"></app-ops-page-skeleton>
         </div>
       } @else {
-        @if ((filteredUsers$ | async)?.length === 0) {
+        @if (directoryError) {
+          <div class="ops-empty" role="alert">
+            <div class="ops-empty__icon" aria-hidden="true">
+              <lucide-icon name="triangle-alert"></lucide-icon>
+            </div>
+            <p class="ops-empty__title">Could not load users</p>
+            <p class="ops-empty__text">
+              {{ directoryError }}
+            </p>
+            <button type="button" class="ops-btn ops-btn--secondary" (click)="retryDirectory()">
+              Try again
+            </button>
+          </div>
+        } @else if ((filteredUsers$ | async)?.length === 0) {
           <div class="ops-empty">
             <div class="ops-empty__icon" aria-hidden="true">
               <lucide-icon name="users"></lucide-icon>

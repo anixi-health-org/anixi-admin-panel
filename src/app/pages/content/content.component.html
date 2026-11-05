@@ -63,8 +63,21 @@
 
     </nz-modal>
 
+    @if (loadError) {
+        <p class="ops-flash ops-flash--error mt-4" role="alert">
+            Could not load content: {{ loadError }}
+            @if (postsLoaded) { Showing the last loaded list. } Retrying every 30 seconds.
+        </p>
+    }
     <div class="grid sm:grid-cols-4 gap-2 mt-4">
-        @if (!isLoadingSkeleton) {
+        @if (loadError && !postsLoaded) {
+            @for (card of cards; track card.index) {
+                <div class="ops-metric">
+                    <p class="ops-metric__label">{{card.label}}</p>
+                    <p class="ops-metric__value">-</p>
+                </div>
+            }
+        } @else if (!isLoadingSkeleton) {
             @for (card of cards; track card.index) {
                 <div class="ops-metric">
                     <p class="ops-metric__label">{{card.label}}</p>
@@ -259,6 +272,9 @@
                                     @if (posts.length) {
                                       <p class="ops-empty__title">No posts match these filters</p>
                                       <p class="ops-empty__text">Try a different status, type, or community filter.</p>
+                                    } @else if (!postsLoaded) {
+                                      <p class="ops-empty__title">Content could not be loaded</p>
+                                      <p class="ops-empty__text">{{ loadError }}</p>
                                     } @else {
                                       <p class="ops-empty__title">No community content yet</p>
                                       <p class="ops-empty__text">

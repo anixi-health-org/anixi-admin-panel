@@ -14,6 +14,17 @@
 
   @if (isLoading) {
     <app-ops-page-skeleton variant="metrics" [metrics]="7"></app-ops-page-skeleton>
+  } @else if (statsError) {
+    <section class="ops-panel" aria-label="Key metrics">
+      <div class="ops-empty" role="alert">
+        <div class="ops-empty__icon" aria-hidden="true">
+          <lucide-icon name="triangle-alert"></lucide-icon>
+        </div>
+        <p class="ops-empty__title">Could not load platform totals</p>
+        <p class="ops-empty__text">{{ statsError }}</p>
+        <button type="button" class="ops-btn ops-btn--secondary" (click)="loadStats()">Try again</button>
+      </div>
+    </section>
   } @else {
     <section class="dashboard-census" aria-label="Key metrics">
       @if (featuredMetric; as featured) {
@@ -108,6 +119,11 @@
       <div class="attention-list">
         @if (isLoading) {
           <app-ops-page-skeleton variant="list" [rows]="3"></app-ops-page-skeleton>
+        } @else if (statsError && !attentionItems.length) {
+          <div class="ops-empty" role="alert">
+            <p class="ops-empty__title">Could not check the queues</p>
+            <p class="ops-empty__text">Platform totals did not load, so pending items may be missing.</p>
+          </div>
         } @else if (!attentionItems.length) {
           <div class="attention-clear">
             <span class="attention-clear__icon" aria-hidden="true">
