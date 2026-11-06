@@ -6,6 +6,7 @@ import { COMMUNITIES } from '../../../../const';
 import { AuthService } from '../../services/auth.service';
 import { FirestoreService } from '../../services/firestore.service';
 import { PostService } from '../../services/post.service';
+import { DjangoApiService } from '../../services/django-api.service';
 import {
   DoctorRecord,
   formatTimestamp,
@@ -100,6 +101,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   sponsorOrganizations = 0;
   marketplacePartners = 0;
   communities = COMMUNITIES.length;
+  /** Pending Warrior reports in the moderation queue (null until loaded, or not permitted). */
+  pendingReports: number | null = null;
 
   attentionItems: AttentionItem[] = [];
   activityItems: ActivityItem[] = [];
@@ -162,7 +165,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private firestoreService: FirestoreService,
     private postService: PostService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private djangoApi: DjangoApiService,
   ) {}
 
   ngOnInit(): void {
@@ -181,6 +185,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
 
     this.loadStats();
+    void this.loadPendingReports();
 
     // Secondary: activity feed + community post count (does not block KPI paint).
     this.sub.add(
@@ -225,6 +230,37 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
       })
     );
+  }
+
+  /** Count what Warriors reported (posts, comments, people) from the moderation queue. */
+  async loadPendingReports(): Promise<void> {
+    if (!this.authService.hasPermission('manageContent')) return;
+    try {
+      const reports = await this.djangoApi.listCommunityReports('pending');
+      this.pendingReports = reports.length;
+    } catch {
+      this.pendingReports = null;
+    }
+    this.mergeReportAttention();
+  }
+
+  private mergeReportAttention(): void {
+    const others = this.attentionItems.filter((i) => i.id !== 'community-reports');
+    if (!this.pendingReports) {
+      this.attentionItems = others;
+      return;
+    }
+    const count = this.pendingReports;
+    this.attentionItems = [
+      {
+        id: 'community-reports',
+        title: `${count}${count >= 200 ? '+' : ''} community report${count === 1 ? '' : 's'} awaiting review`,
+        detail: 'Warriors reported posts, comments, or people. Review and remove or dismiss.',
+        tone: 'red',
+        route: ['/content/reports'],
+      },
+      ...others,
+    ];
   }
 
   go(path: string, queryParams?: Record<string, string>): void {
@@ -306,6 +342,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         queryParams: { status: 'pending' },
       });
     }
+    this.mergeReportAttention();
     this.rebuildMetricCards();
   }
 
@@ -317,21 +354,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const suspended = clinicalDoctors.filter(
       (d) => normalizeVerificationStatus(d.verificationStatus as string) === 'suspended'
     );
-    const reported = posts.filter((p) => p?.reported === true);
     const published = posts.filter((p) => (p?.status ?? 'Published') === 'Published');
     this.communityPosts = published.length;
 
     const extras: AttentionItem[] = [];
-    if (reported.length) {
-      extras.push({
-        id: 'reported-posts',
-        title: `${reported.length} community post${reported.length === 1 ? '' : 's'} reported`,
-        detail: 'Review flagged content in Community Content.',
-        tone: 'red',
-        route: ['/content'],
-        queryParams: { filter: 'reported' },
-      });
-    }
     if (suspended.length) {
       extras.push({
         id: 'suspended-doctors',

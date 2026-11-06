@@ -111,9 +111,11 @@
                        <li nz-menu-item (click)="setMenuItemValue('Draft')">Draft</li>
                        <li nz-menu-item (click)="setMenuItemValue('Scheduled')">Scheduled</li>
                        <li nz-menu-item (click)="setMenuItemValue('Archived')">Archived</li>
-                       <li nz-menu-item (click)="setMenuItemValue('Reported')">Reported</li>
                    </ul>
                 </nz-dropdown-menu>
+                <button type="button" nz-button class="menu" (click)="openReports()">
+                   Warrior reports{{ pendingReportCount ? ' (' + pendingReportCount + ' pending)' : '' }}
+                </button>
                 <button nz-button nz-dropdown nzTrigger="click" class="menu" [nzDropdownMenu]="typeMenu">
                    Type: {{typeFilter.value}}
                    <nz-icon nzType="down" nzTheme="outline"></nz-icon>
@@ -184,7 +186,7 @@
                                            </div>
                                          }
                                          @if (!communityLabels(post).length) {
-                                           <span class="text-gray-400 text-sm">—</span>
+                                           <span class="text-gray-400 text-sm">-</span>
                                          }
                                        </div>
                                     </td>
@@ -247,18 +249,20 @@
                                                     </span>
                                                   </li>
                                                 }
-                                                <li nz-menu-item>
+                                                @if ((post.status ?? 'Published') !== 'Published' && post.status !== 'Archived') {
+                                                  <li nz-menu-item>
                                                     <span class="flex flex-row gap-2 text-red-600">
-                                                        <nz-icon nzType="delete" nzTheme="outline"></nz-icon>
+                                                        <nz-icon nzType="inbox" nzTheme="outline"></nz-icon>
                                                         <p class="relative top-2"
                                                         nz-popconfirm
-                                                        nzPopconfirmTitle="Are you sure you want to delete this post ?"
+                                                        nzPopconfirmTitle="Archive this post? It will not appear in the patient Community."
                                                         (nzOnConfirm)="deletePost(post.id)"
                                                         (nzOnCancel)="cancel()"
                                                         >
-                                                            Delete</p>
+                                                            Archive</p>
                                                     </span>
-                                                </li>
+                                                  </li>
+                                                }
                                             </ul>
                                         </nz-dropdown-menu>
                                     </td>

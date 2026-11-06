@@ -6,6 +6,7 @@ import { DoctorVerificationComponent } from './doctor-verification/doctor-verifi
 import { AdminPanelComponent } from './admin-panel/admin-panel.component';
 import { ContentComponent } from './content/content.component';
 import { ContentEditorComponent } from './content-editor/content-editor.component';
+import { CommunityReportsComponent } from './community-reports/community-reports.component';
 import { PdfViewerComponent } from './pdf-viewer/pdf-viewer.component';
 import { UsersComponent } from './users/users.component';
 import { EstablishmentsComponent } from './establishments/establishments.component';
@@ -42,6 +43,11 @@ const routes: Routes = [
       {
         path: 'content',
         component: ContentComponent,
+        canActivate: [adminPermissionGuard('manageContent')],
+      },
+      {
+        path: 'content/reports',
+        component: CommunityReportsComponent,
         canActivate: [adminPermissionGuard('manageContent')],
       },
       {

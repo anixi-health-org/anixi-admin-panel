@@ -1,0 +1,188 @@
+<div class="ops-page community-reports-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Community</p>
+      <h1 class="ops-page-header__title">Community reports</h1>
+      <p class="ops-page-header__subtitle">
+        Posts, comments, and people that Warriors reported. Remove content that breaks the community rules, or dismiss the report.
+      </p>
+    </div>
+    <div class="ops-page-header__actions">
+      <button type="button" class="ops-btn ops-btn--secondary" (click)="load()" [disabled]="isLoading">
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <section class="ops-panel">
+    <div class="ops-panel__header">
+      <div class="ops-tabs">
+        <div class="ops-filters" role="tablist" aria-label="Filter reports by status">
+          @for (tab of tabs; track tab.value) {
+            <button
+              type="button"
+              class="ops-filter"
+              role="tab"
+              [attr.aria-selected]="activeStatus === tab.value"
+              [class.ops-filter--active]="activeStatus === tab.value"
+              (click)="selectTab(tab.value)"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (!isLoading && !loadError) {
+        <p class="ops-table-meta" role="status">
+          <strong>{{ reports.length }}{{ reports.length >= 200 ? '+' : '' }}</strong>
+          report{{ reports.length === 1 ? '' : 's' }}
+        </p>
+      }
+    </div>
+
+    @if (isLoading) {
+      <div class="ops-panel__body">
+        <app-ops-page-skeleton variant="table" [rows]="6"></app-ops-page-skeleton>
+      </div>
+    } @else if (loadError) {
+      <div class="ops-empty">
+        <p class="ops-empty__title">Reports could not be loaded</p>
+        <p class="ops-empty__text">{{ loadError }}</p>
+        <button type="button" class="ops-btn ops-btn--primary" (click)="load()">Try again</button>
+      </div>
+    } @else if (!reports.length) {
+      <div class="ops-empty">
+        <p class="ops-empty__title">{{ emptyTitle() }}</p>
+        <p class="ops-empty__text">
+          Reports appear here when a Warrior reports a post, comment, or person in the Community.
+        </p>
+      </div>
+    } @else {
+      <div class="users-table-wrap">
+        <table class="users-table reports-table">
+          <thead>
+            <tr>
+              <th>Reported</th>
+              <th>Reason</th>
+              <th>Reported by</th>
+              <th>Reported person</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (report of pagedReports; track report.id) {
+              <tr>
+                <td class="reports-target">
+                  <div class="reports-target__row">
+                    @if (thumbnailUrl(report); as thumb) {
+                      <img class="reports-thumb" [src]="thumb" alt="Reported post image" loading="lazy" />
+                    }
+                    <div class="reports-target__copy">
+                      <div class="reports-target__meta">
+                        <span class="ops-badge ops-badge--blue">{{ targetLabel(report) }}</span>
+                        @if (report.post?.groupName) {
+                          <span class="reports-sub">{{ report.post?.groupName }}</span>
+                        }
+                        @if (contentState(report); as state) {
+                          <span class="reports-sub">{{ state }}</span>
+                        }
+                      </div>
+                      @if (reportedText(report)) {
+                        <p class="reports-text">{{ reportedText(report) }}</p>
+                      } @else if (report.targetType === 'user') {
+                        <p class="reports-text reports-text--muted">Report about a person's conduct.</p>
+                      } @else {
+                        <p class="reports-text reports-text--muted">Content is no longer available.</p>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div>{{ reasonLabel(report.reason) }}</div>
+                  @if (report.details) {
+                    <p class="reports-sub reports-details">{{ report.details }}</p>
+                  }
+                </td>
+                <td>
+                  <div>{{ personLabel(report.reporter) }}</div>
+                  @if (report.reporter?.email && report.reporter?.name) {
+                    <div class="reports-sub">{{ report.reporter?.email }}</div>
+                  }
+                </td>
+                <td>
+                  <div>{{ personLabel(report.reportedUser) }}</div>
+                  @if (report.reportedUser?.email && report.reportedUser?.name) {
+                    <div class="reports-sub">{{ report.reportedUser?.email }}</div>
+                  }
+                </td>
+                <td class="reports-date">
+                  {{ report.createdAt ? (report.createdAt | date: 'medium' : '+0200') : 'Not set' }}
+                </td>
+                <td><span [class]="statusBadgeClass(report)">{{ statusLabel(report) }}</span></td>
+                <td>
+                  @if (canRemove(report) || canDismiss(report)) {
+                    <div class="reports-actions">
+                      @if (canRemove(report)) {
+                        <button type="button" class="ops-btn ops-btn--danger" (click)="openAction(report, 'remove')">
+                          Remove content
+                        </button>
+                      }
+                      @if (canDismiss(report)) {
+                        <button type="button" class="ops-btn ops-btn--secondary" (click)="openAction(report, 'dismiss')">
+                          Dismiss
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <span class="reports-sub">No action needed</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-ops-pagination
+        [total]="reports.length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        itemLabel="reports"
+        (pageIndexChange)="onPageIndexChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-ops-pagination>
+    }
+  </section>
+
+  <nz-modal
+    [nzVisible]="!!pendingAction"
+    [nzTitle]="actionTitle"
+    [nzOkText]="pendingAction?.action === 'remove' ? 'Remove content' : 'Dismiss report'"
+    [nzOkDanger]="pendingAction?.action === 'remove'"
+    [nzOkLoading]="isSubmitting"
+    [nzCancelDisabled]="isSubmitting"
+    [nzClosable]="!isSubmitting"
+    [nzMaskClosable]="!isSubmitting"
+    (nzOnOk)="confirmAction()"
+    (nzOnCancel)="closeAction()"
+  >
+    <ng-container *nzModalContent>
+      <p class="reports-modal__text">{{ actionDescription }}</p>
+      @if (pendingAction && reportedText(pendingAction.report)) {
+        <blockquote class="reports-modal__quote">{{ reportedText(pendingAction.report) }}</blockquote>
+      }
+      <label class="ops-field">
+        <span class="ops-field__label">Note (optional)</span>
+        <textarea
+          class="ops-textarea reports-modal__note"
+          [(ngModel)]="actionNote"
+          maxlength="500"
+          rows="3"
+          placeholder="Why you made this decision. Saved to the audit log."
+          [disabled]="isSubmitting"
+        ></textarea>
+      </label>
+    </ng-container>
+  </nz-modal>
+</div>

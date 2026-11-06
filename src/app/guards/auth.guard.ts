@@ -4,13 +4,17 @@ import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 
+/**
+ * Reads the admin directly: the derived isAuthenticatedAdmin$ updates a tick after authReady$, so on a
+ * page reload a guard saw "ready but signed out" and every deep link fell back to the dashboard.
+ */
 export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return combineLatest([authService.authReady$, authService.isAuthenticatedAdmin$]).pipe(
+  return combineLatest([authService.authReady$, authService.adminUser$]).pipe(
     filter(([ready]) => ready),
     take(1),
-    map(([, isAdmin]) => (isAdmin ? true : router.createUrlTree(['/login'])))
+    map(([, admin]) => (admin ? true : router.createUrlTree(['/login'])))
   );
 };

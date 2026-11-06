@@ -17,6 +17,7 @@ import { CardComponent } from '../components/card/card.component';
 import { NgxEchartsDirective } from "ngx-echarts";
 import { ContentComponent } from './content/content.component';
 import { ContentEditorComponent } from './content-editor/content-editor.component';
+import { CommunityReportsComponent } from './community-reports/community-reports.component';
 import {NzDropdownModule} from 'ng-zorro-antd/dropdown';
 import {NzModalModule} from 'ng-zorro-antd/modal';
 import {NzUploadModule} from 'ng-zorro-antd/upload';
@@ -60,6 +61,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     CardComponent,
     ContentComponent,
     ContentEditorComponent,
+    CommunityReportsComponent,
     PdfViewerComponent,
     PostTitlePipe,
     LinkifyPipe,

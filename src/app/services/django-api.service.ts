@@ -11,6 +11,12 @@ import {
 } from '../models/sponsor';
 import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
 import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
+import {
+  CommunityReport,
+  CommunityReportAction,
+  CommunityReportResolution,
+  CommunityReportStatusFilter,
+} from '../models/community-report';
 import { isUnusableProfileMediaUrl } from '../utils/doctor-record.utils';
 
 function sponsorQuery(filters?: Record<string, string | undefined>): string {
@@ -21,6 +27,17 @@ function sponsorQuery(filters?: Record<string, string | undefined>): string {
   }
   const qs = params.toString();
   return qs ? `?${qs}` : '';
+}
+
+/** Error from a Django envelope response; `status` is the HTTP status code. */
+export class DjangoApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'DjangoApiError';
+  }
 }
 
 type Envelope<T> = {
@@ -252,7 +269,7 @@ export class DjangoApiService {
         typeof json.error === 'string'
           ? json.error
           : JSON.stringify(json.error ?? `Request failed (${res.status})`);
-      throw new Error(message);
+      throw new DjangoApiError(message, res.status);
     }
     return json.data;
   }
@@ -716,6 +733,22 @@ export class DjangoApiService {
     return this.request<{ deleted: boolean }>(
       `/api/v1/community/posts/${encodeURIComponent(postId)}/`,
       { method: 'DELETE' },
+    );
+  }
+
+  listCommunityReports(status: CommunityReportStatusFilter = 'pending') {
+    return this.request<CommunityReport[]>(
+      `/api/v1/community/moderation/reports/?status=${encodeURIComponent(status)}`,
+    );
+  }
+
+  resolveCommunityReport(reportId: string | number, action: CommunityReportAction, note?: string) {
+    const body: Record<string, unknown> = { action };
+    const trimmed = note?.trim();
+    if (trimmed) body['note'] = trimmed;
+    return this.request<CommunityReportResolution>(
+      `/api/v1/community/moderation/reports/${encodeURIComponent(String(reportId))}/`,
+      { method: 'POST', body: JSON.stringify(body) },
     );
   }
 

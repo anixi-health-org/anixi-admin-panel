@@ -438,12 +438,12 @@
               @for (row of pagedCaregiverRows; track row.id) {
                 <tr>
                   <td>{{ row['displayName'] || row['name'] }}</td>
-                  <td>{{ row['organization'] || '—' }}</td>
+                  <td>{{ row['organization'] || '-' }}</td>
                   <td>
                     @if (row['city'] || row['province']) {
                       {{ row['city'] }}{{ row['city'] && row['province'] ? ', ' : '' }}{{ row['province'] }}
                     } @else {
-                      —
+                      -
                     }
                   </td>
                   <td>
@@ -613,7 +613,7 @@
                       {{ textField(app, 'website') }}
                     </a>
                   } @else {
-                    —
+                    -
                   }
                 </dd>
               </div>

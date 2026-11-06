@@ -11,6 +11,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { AuthService } from '../../services/auth.service';
 import { paginateItems } from '../../utils/pagination.utils';
+import { DjangoApiService } from '../../services/django-api.service';
 
 const contentCards = [
   { index: '0', label: 'Total Posts', value: 0 },
@@ -74,6 +75,8 @@ export class ContentComponent implements OnInit, OnDestroy{
   /** Set when the latest poll failed; cleared on the next successful poll. */
   loadError: string | null = null;
   postsLoaded = false;
+  /** Pending Warrior reports from the moderation queue; null until loaded or when it fails. */
+  pendingReportCount: number | null = null;
   private destroyRef = inject(DestroyRef);
 
   constructor(private fb: FormBuilder,
@@ -84,7 +87,8 @@ export class ContentComponent implements OnInit, OnDestroy{
   private messageService: NzMessageService,
   private authService: AuthService,
   private route: ActivatedRoute,
-  private router: Router
+  private router: Router,
+  private djangoApi: DjangoApiService,
 ) {}
 
   ngOnInit(): void {
@@ -150,11 +154,13 @@ export class ContentComponent implements OnInit, OnDestroy{
         this.scheduledAutomationNote = false;
       }
 
-      const filter = params.get('filter');
-      if (filter === 'reported') {
-        this.setMenuItemValue('Reported');
+      // Old links to the CMS-only "Reported" filter now go to the moderation queue.
+      if (params.get('filter') === 'reported') {
+        void this.router.navigate(['/content/reports'], { replaceUrl: true });
       }
     });
+
+    void this.loadPendingReportCount();
 
     this.search.valueChanges.subscribe(() => this.resetPagination());
     this.typeFilter.valueChanges.subscribe(() => this.resetPagination());
@@ -200,9 +206,6 @@ export class ContentComponent implements OnInit, OnDestroy{
       const filter = this.menuItemStatus.value;
       if (filter === 'All Status') {
         return true;
-      }
-      if (filter === 'Reported') {
-        return post.reported === true;
       }
       return (post?.status || 'Published') === filter;
     }
@@ -560,19 +563,33 @@ export class ContentComponent implements OnInit, OnDestroy{
       return result.downloadURL;
     }
 
-    cancel() {
-      this.messageService.info('Delete post canceled');
+    async loadPendingReportCount(): Promise<void> {
+      try {
+        const reports = await this.djangoApi.listCommunityReports('pending');
+        this.pendingReportCount = reports.length;
+      } catch {
+        this.pendingReportCount = null;
+      }
     }
+
+    openReports(): void {
+      void this.router.navigate(['/content/reports']);
+    }
+
+    cancel() {
+      this.messageService.info('Archive canceled');
+    }
+    /** The server archives (unpublishes) every community copy of this post; nothing is deleted. */
     async deletePost(postId: string) {
       try {
         await this.postService.deleteGroupPost(postId);
         this.isDeleted = true;
-        this.messageService.success('Post deleted successfully');
+        this.messageService.success('Post archived');
       } catch(error) {
         this.notif.create(
           'error',
-          'Failed',
-          displayNotificationMessage('Error', 'Failed to delete post'),
+          'Archive failed',
+          error instanceof Error && error.message ? error.message : 'Could not archive the post.',
           ERROR_NOTIFICATION_BOX_POSITION
         );
       }

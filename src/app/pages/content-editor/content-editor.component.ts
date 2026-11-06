@@ -183,7 +183,7 @@ export class ContentEditorComponent implements OnInit, OnDestroy {
 
   get schedulePreviewLabel(): string {
     const date = this.scheduleDate();
-    return date ? date.toLocaleString() : '—';
+    return date ? date.toLocaleString() : 'Not set';
   }
 
   get previewTitle(): string {
