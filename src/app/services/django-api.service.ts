@@ -1104,7 +1104,24 @@ export class DjangoApiService {
     }>(`/api/v1/patients/roster/import-jobs/${encodeURIComponent(jobId)}/`);
   }
 
-  async streamCompanion(message: string, agentId: string): Promise<string> {
+  /** Ayah cards waiting for this admin's approval (admin actions only). */
+  async listAyahCards(): Promise<AyahCard[]> {
+    const rows = await this.request<AyahCard[]>('/api/v1/companion/drafts/');
+    return (rows ?? []).filter((row) => row.type === 'admin_action');
+  }
+
+  resolveAyahCard(id: string, decision: 'approved' | 'rejected') {
+    return this.request<AyahCard>(`/api/v1/companion/drafts/${encodeURIComponent(id)}/resolve/`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    });
+  }
+
+  async streamCompanion(
+    message: string,
+    agentId: string,
+    options: { threadId?: string; context?: Record<string, unknown> } = {},
+  ): Promise<string> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'X-Client': 'admin-panel',
@@ -1113,7 +1130,7 @@ export class DjangoApiService {
     const res = await fetch(`${environment.apiUrl}/api/v1/companion/stream/`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message, agentId }),
+      body: JSON.stringify({ message, agentId, threadId: options.threadId, context: options.context ?? {} }),
     });
     if (!res.ok || !res.body) {
       throw new Error('Ayah is unavailable right now.');
@@ -1133,14 +1150,36 @@ export class DjangoApiService {
         if (!trimmed.startsWith('data:')) continue;
         const payload = trimmed.slice(5).trim();
         if (!payload || payload === '[DONE]') continue;
+        let event: {
+          type?: string;
+          delta?: string;
+          text?: string;
+          error?: unknown;
+          payload?: { text?: string; delta?: string; error?: unknown };
+        };
         try {
-          const event = JSON.parse(payload) as { type?: string; delta?: string; text?: string };
-          text += event.delta || event.text || '';
+          event = JSON.parse(payload);
         } catch {
-          text += payload;
+          continue; // Not an event; never show raw stream data as Ayah's words.
+        }
+        // Mastra streams words as {type: 'text-delta', payload: {text}}; older servers sent {delta} or {text}.
+        if (event.type === 'text-delta' || event.type === 'delta' || event.type === undefined) {
+          text += event.payload?.text || event.payload?.delta || event.delta || event.text || '';
+        } else if (event.type === 'error') {
+          throw new Error('Ayah could not answer just now. Try again.');
         }
       }
     }
     return text;
   }
 }
+
+export type AyahCard = {
+  id: string;
+  type: string;
+  status: string;
+  title: string;
+  summary: string;
+  createdAt: string;
+  payload?: { action?: string; result?: Record<string, unknown>; copy?: { action?: string; done?: string } };
+};

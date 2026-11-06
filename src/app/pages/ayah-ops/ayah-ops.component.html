@@ -4,13 +4,13 @@
       <img src="/ayah.png" alt="" class="ayah-rail__avatar" width="36" height="36" />
       <div class="ayah-rail__intro">
         <p class="ayah-rail__eyebrow">Platform copilot</p>
-        <h1 class="ayah-rail__title">Ayah · UniCharts</h1>
+        <h1 class="ayah-rail__title">Ayah</h1>
       </div>
     </header>
 
     <p class="ayah-rail__lede">
-      Import clinic export PDFs into a practice roster, preview one chart, or ask Ayah before you apply
-      changes.
+      Ask about anything on the platform, or tell Ayah what to do. She prepares each change as a card
+      for you to approve. UniCharts imports live here too.
     </p>
 
     <label class="ayah-field" for="ayah-practice">
@@ -32,6 +32,14 @@
     <section class="ayah-rail__section">
       <p class="ayah-rail__section-label">Quick actions</p>
       <div class="ayah-quick-actions">
+        <button type="button" class="ayah-quick-action" [disabled]="ayahBusy" (click)="askQuick(quickPromptReminders)">
+          <span class="ayah-quick-action__title">Remind Warriors to activate</span>
+          <span class="ayah-quick-action__hint">Everyone pending, by WhatsApp, in batches</span>
+        </button>
+        <button type="button" class="ayah-quick-action" [disabled]="ayahBusy" (click)="askQuick(quickPromptOverview)">
+          <span class="ayah-quick-action__title">What needs attention</span>
+          <span class="ayah-quick-action__hint">Doctors, reports, partners, activations</span>
+        </button>
         <button
           type="button"
           class="ayah-quick-action"
@@ -112,6 +120,38 @@
         </article>
       }
 
+      @if (cards.length || cardNotice) {
+        <section class="ayah-cards" aria-label="Waiting for your approval">
+          @if (cardNotice) {
+            <p class="ayah-cards__notice" [class.ayah-cards__notice--error]="cardNoticeError">{{ cardNotice }}</p>
+          }
+          @for (card of cards; track card.id) {
+            <article class="ayah-card">
+              <p class="ayah-card__eyebrow">Waiting for your approval</p>
+              <p class="ayah-card__summary">{{ card.summary }}</p>
+              <div class="ayah-card__actions">
+                <button
+                  type="button"
+                  class="ops-btn ops-btn--primary"
+                  [disabled]="cardBusy[card.id]"
+                  (click)="resolveCard(card, 'approved')"
+                >
+                  {{ card.payload?.copy?.action || 'Approve' }}
+                </button>
+                <button
+                  type="button"
+                  class="ops-btn ops-btn--secondary"
+                  [disabled]="cardBusy[card.id]"
+                  (click)="resolveCard(card, 'rejected')"
+                >
+                  Reject
+                </button>
+              </div>
+            </article>
+          }
+        </section>
+      }
+
       @if (ayahBusy) {
         <article class="ayah-bubble">
           <img src="/ayah.png" alt="" class="ayah-bubble__avatar" width="28" height="28" />
@@ -163,7 +203,7 @@
           rows="2"
           [(ngModel)]="note"
           name="note"
-          placeholder="Ask Ayah about this import, preview, or practice…"
+          placeholder="Ask Ayah anything, or tell her what to do…"
           (keydown.enter)="onComposerEnter($event)"
         ></textarea>
         <button

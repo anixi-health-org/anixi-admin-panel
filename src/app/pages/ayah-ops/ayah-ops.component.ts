@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { DjangoApiService } from '../../services/django-api.service';
+import { AyahCard, DjangoApiService } from '../../services/django-api.service';
 
 type Preview = {
   previewId: string;
@@ -58,6 +58,15 @@ export class AyahOpsComponent implements OnInit {
   reply = '';
   isDragOver = false;
   chatMessages: ChatMessage[] = [];
+  cards: AyahCard[] = [];
+  cardBusy: Record<string, boolean> = {};
+  cardNotice = '';
+  cardNoticeError = false;
+  /** One conversation per visit, so Ayah remembers what was said a moment ago. */
+  private readonly threadId = `ops-ayah-${Date.now()}`;
+  readonly quickPromptReminders =
+    'How many Warriors still have not activated their account? Then remind all of them by WhatsApp, in batches.';
+  readonly quickPromptOverview = 'What needs my attention on the platform today?';
   readonly quickPromptBulk =
     'Which patients will this bulk UniCharts file create vs update, and what should I watch for?';
 
@@ -71,10 +80,11 @@ export class AyahOpsComponent implements OnInit {
         id: this.nextChatId(),
         role: 'assistant',
         content:
-          'Hi — attach a UniCharts PDF below or pick a practice on the left. I can walk you through bulk roster import or a single-chart preview before anything is written.',
+          'Hi. Ask me anything about the platform, or tell me what to do: remind Warriors to activate, review doctors, handle community reports, partners, programmes and more. I prepare it as a card below for you to approve. I can also import UniCharts PDFs.',
       },
     ];
     void this.loadPractices();
+    void this.loadCards();
   }
 
   get selectedPracticeName(): string {
@@ -249,8 +259,15 @@ export class AyahOpsComponent implements OnInit {
       ? ` Preview ${this.preview.previewId} status ${this.preview.status} for ${this.preview.patient?.displayName ?? 'no patient'}. Missing: ${this.preview.fills.join(', ') || 'none'}.`
       : '';
     try {
-      this.reply = await this.api.streamCompanion(`${message}.${previewNote}`, 'ops-admin');
-      this.pushChat('assistant', this.reply);
+      this.reply = await this.api.streamCompanion(`${message}${previewNote}`, 'ops-admin', {
+        threadId: this.threadId,
+        context: {
+          clientSurface: 'admin-ayah',
+          pageContext: { route: '/ayah', screen: 'Ayah (ops console)', ids: {} },
+        },
+      });
+      this.pushChat('assistant', this.reply || 'I could not answer that just now. Try again.');
+      void this.loadCards();
     } catch (err) {
       const errText = err instanceof Error ? err.message : 'Ayah is unavailable right now.';
       this.reply = errText;
@@ -258,5 +275,47 @@ export class AyahOpsComponent implements OnInit {
     } finally {
       this.ayahBusy = false;
     }
+  }
+
+  /** Cards Ayah prepared that wait for this admin's approval. */
+  async loadCards(): Promise<void> {
+    try {
+      this.cards = await this.api.listAyahCards();
+    } catch {
+      this.cards = [];
+    }
+  }
+
+  askQuick(prompt: string): void {
+    this.note = prompt;
+    void this.ask();
+  }
+
+  async resolveCard(card: AyahCard, decision: 'approved' | 'rejected'): Promise<void> {
+    this.cardBusy = { ...this.cardBusy, [card.id]: true };
+    this.cardNotice = '';
+    this.cardNoticeError = false;
+    try {
+      const done = await this.api.resolveAyahCard(card.id, decision);
+      this.cardNotice = decision === 'rejected' ? 'Declined. Nothing was changed.' : this.doneText(done);
+    } catch (err) {
+      this.cardNotice = err instanceof Error ? err.message : 'That could not be done.';
+      this.cardNoticeError = true;
+    } finally {
+      this.cardBusy = { ...this.cardBusy, [card.id]: false };
+      await this.loadCards();
+    }
+  }
+
+  private doneText(card: AyahCard): string {
+    const result = (card.payload?.result ?? {}) as Record<string, unknown>;
+    if (typeof result['queuedCount'] === 'number') {
+      const count = result['queuedCount'] as number;
+      const batches = Number(result['batches'] ?? 0);
+      return count
+        ? `Queued ${count} reminders in ${batches} batches. They go out over the next while; anyone reminded in the last 12 hours is skipped.`
+        : 'Nobody is waiting to activate in that group.';
+    }
+    return card.payload?.copy?.done || 'Done.';
   }
 }
