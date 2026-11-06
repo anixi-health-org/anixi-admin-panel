@@ -56,8 +56,7 @@
     </section>
   }
 
-  <div class="orders-layout" [class.orders-layout--detail]="!!selected">
-    <section class="ops-panel orders-list-panel">
+  <section class="ops-panel orders-list-panel">
       <div class="ops-panel__header">
         <div>
           <p class="ops-section-label">Inbox</p>
@@ -224,17 +223,21 @@
           (pageSizeChange)="onPageSizeChange($event)"
         ></app-ops-pagination>
       }
-    </section>
+  </section>
 
-    @if (selected) {
-      <aside class="ops-panel orders-detail" aria-label="Order detail">
-        <div class="ops-panel__header">
-          <div>
-            <p class="ops-section-label">Detail</p>
-            <h2 class="ops-panel__title">{{ selected.patientName || 'Patient' }}</h2>
-          </div>
-          <button type="button" class="ops-btn ops-btn--ghost" (click)="clearSelection()">Close</button>
-        </div>
+  <nz-modal
+    [nzVisible]="detailModalVisible"
+    [nzTitle]="selected ? (selected.patientName || 'Order detail') : 'Order detail'"
+    [nzWidth]="760"
+    [nzFooter]="null"
+    [nzCentered]="true"
+    nzClassName="marketplace-detail-modal"
+    (nzOnCancel)="clearSelection()"
+    (nzVisibleChange)="onDetailModalVisibleChange($event)"
+  >
+    <ng-container *nzModalContent>
+      @if (selected) {
+        <div class="ops-modal-detail-body orders-detail orders-detail--modal" aria-label="Order detail">
         <div class="orders-detail__body">
           <div class="orders-detail__grid">
             <div>
@@ -313,7 +316,8 @@
 
           <p class="orders-detail__id">Order ID {{ selected.id }}</p>
         </div>
-      </aside>
-    }
-  </div>
+        </div>
+      }
+    </ng-container>
+  </nz-modal>
 </div>

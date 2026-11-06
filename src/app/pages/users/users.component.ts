@@ -1,14 +1,16 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import {
   BehaviorSubject,
+  catchError,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
   map,
   Observable,
+  of,
   shareReplay,
   startWith,
   Subscription,
@@ -65,12 +67,17 @@ type AdminUserStats = {
 export class UsersComponent implements OnInit, OnDestroy {
   roleFilters = roleFilters;
   isLoadingSkeleton = true;
+  /** Last directory request failed; search, filters and paging keep working. */
+  directoryError: string | null = null;
   pageIndex = 1;
   pageSize = 25;
   selectedUser: PlatformUser | null = null;
+  detailModalVisible = false;
   isUpdating = false;
   isEditingContact = false;
   canEditContact = false;
+  canImportPatients = false;
+  importModalVisible = false;
   contactDisplayName = '';
   contactEmail = '';
   contactPhone = '';
@@ -94,11 +101,13 @@ export class UsersComponent implements OnInit, OnDestroy {
     private fireStoreService: FirestoreService,
     private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
     private notification: NzNotificationService
   ) {}
 
   ngOnInit(): void {
     this.canEditContact = this.authService.hasPermission('editUserContact');
+    this.canImportPatients = this.authService.hasPermission('manageUsers');
     this.sub.add(
       this.route.queryParamMap.subscribe((params) => {
         const q = params.get('q');
@@ -106,6 +115,15 @@ export class UsersComponent implements OnInit, OnDestroy {
         const role = params.get('role') as UserRoleFilter | null;
         if (role && this.roleFilters.some((filter) => filter.value === role)) {
           this.roleFilter.setValue(role);
+        }
+        if (params.get('import') === '1' && this.canImportPatients) {
+          this.importModalVisible = true;
+          void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { import: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
         }
       })
     );
@@ -164,24 +182,33 @@ export class UsersComponent implements OnInit, OnDestroy {
         this.isLoadingSkeleton = true;
       }),
       switchMap(([role, q, page, pageSize]) =>
-        this.fireStoreService.getUsersPage({
-          role,
-          q: q || undefined,
-          limit: pageSize,
-          offset: (page - 1) * pageSize,
-        })
+        this.fireStoreService
+          .getUsersPage({
+            role,
+            q: q || undefined,
+            limit: pageSize,
+            offset: (page - 1) * pageSize,
+          })
+          .pipe(
+            map((result) => ({ ...result, error: null as string | null })),
+            // Catch inside the switchMap so one failed request does not end the stream.
+            catchError((err: unknown) =>
+              of({
+                users: [] as PlatformUser[],
+                total: 0,
+                error:
+                  err instanceof Error && err.message ? err.message : 'Could not load users.',
+              })
+            )
+          )
       ),
-      tap({
-        next: (page) => {
-          this.isLoadingSkeleton = false;
-          if (this.selectedUser) {
-            this.selectedUser =
-              page.users.find((u) => u.id === this.selectedUser?.id) ?? this.selectedUser;
-          }
-        },
-        error: () => {
-          this.isLoadingSkeleton = false;
-        },
+      tap((page) => {
+        this.isLoadingSkeleton = false;
+        this.directoryError = page.error;
+        if (!page.error && this.selectedUser) {
+          this.selectedUser =
+            page.users.find((u) => u.id === this.selectedUser?.id) ?? this.selectedUser;
+        }
       }),
       shareReplay({ bufferSize: 1, refCount: false })
     );
@@ -203,6 +230,10 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   pageItems(users: PlatformUser[] | null): PlatformUser[] {
     return users ?? [];
+  }
+
+  retryDirectory(): void {
+    this.pageIndex$.next(this.pageIndex);
   }
 
   onPageIndexChange(page: number): void {
@@ -320,11 +351,21 @@ export class UsersComponent implements OnInit, OnDestroy {
     this.selectedUser = user;
     this.isEditingContact = false;
     this.syncContactForm(user);
+    this.detailModalVisible = true;
   }
 
   clearSelection(): void {
+    this.detailModalVisible = false;
     this.selectedUser = null;
     this.isEditingContact = false;
+  }
+
+  onDetailModalVisibleChange(visible: boolean): void {
+    this.detailModalVisible = visible;
+    if (!visible) {
+      this.selectedUser = null;
+      this.isEditingContact = false;
+    }
   }
 
   startContactEdit(): void {
@@ -403,6 +444,19 @@ export class UsersComponent implements OnInit, OnDestroy {
     } finally {
       this.isUpdating = false;
     }
+  }
+
+  openPatientImport(): void {
+    if (!this.canImportPatients) return;
+    this.importModalVisible = true;
+  }
+
+  closePatientImport(): void {
+    this.importModalVisible = false;
+  }
+
+  onImportModalVisibleChange(visible: boolean): void {
+    this.importModalVisible = visible;
   }
 
   async setAccountStatus(status: 'on_hold' | 'suspended' | 'active'): Promise<void> {

@@ -1,0 +1,169 @@
+.invite-funnel__step {
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.invite-funnel__step:disabled {
+  cursor: default;
+}
+
+.invite-funnel__step:not(:disabled):hover {
+  border-color: var(--anixi-border-strong);
+}
+
+.invite-funnel__step:focus-visible {
+  outline: 2px solid var(--anixi-green);
+  outline-offset: 2px;
+}
+
+.invite-funnel__step--active {
+  border-color: var(--anixi-green);
+  box-shadow: 0 0 0 1px var(--anixi-green);
+}
+
+.invite-funnel__note,
+.invite-current-step {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--anixi-text-secondary);
+}
+
+.invite-current-step strong {
+  color: var(--anixi-text);
+}
+
+.invite-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 900px) {
+  .invite-filters {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
+.invite-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.invite-filters__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--anixi-green-muted);
+}
+
+.invite-filters__input {
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--anixi-border);
+  border-radius: var(--anixi-radius-sm);
+  background: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #1f2a24;
+}
+
+.invite-filters__input:focus-visible {
+  outline: 2px solid var(--anixi-green);
+  outline-offset: 1px;
+}
+
+.invite-table td {
+  vertical-align: top;
+}
+
+.invite-table--loading {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.patient-name {
+  display: block;
+  font-weight: 600;
+}
+
+.patient-meta {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: #65758b;
+}
+
+.invite-last {
+  display: block;
+  font-weight: 500;
+}
+
+.invite-error {
+  display: block;
+  margin-top: 0.35rem;
+  max-width: 16rem;
+  font-size: 0.75rem;
+  color: #b42318;
+}
+
+.invite-journey {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(4.25rem, auto));
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1200px) {
+  .invite-journey {
+    grid-template-columns: repeat(3, minmax(4.6rem, 1fr));
+  }
+}
+
+.invite-journey__step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.4rem;
+  align-items: center;
+  color: #8a968e;
+}
+
+.invite-journey__dot {
+  grid-row: span 2;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--anixi-border-strong);
+  background: #fff;
+}
+
+.invite-journey__step--done {
+  color: #1f2a24;
+}
+
+.invite-journey__step--done .invite-journey__dot {
+  border-color: var(--anixi-green);
+  background: var(--anixi-green);
+}
+
+.invite-journey__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.invite-journey__time {
+  font-size: 0.6875rem;
+  color: #8a968e;
+  white-space: nowrap;
+}
+
+.invite-footnote {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: #8a968e;
+}

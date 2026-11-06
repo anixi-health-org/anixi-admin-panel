@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
-import { AdminUser } from '../../models/admin-user';
+import { AdminPermissions, AdminUser } from '../../models/admin-user';
 
 type NavItem = {
   name: string;
@@ -11,6 +11,8 @@ type NavItem = {
   exact?: boolean;
   queryParams?: Record<string, string>;
   comingSoon?: boolean;
+  /** Hide unless the admin has at least one of these permissions (super admins always see all). */
+  permissions?: (keyof AdminPermissions)[];
 };
 
 type NavGroup = {
@@ -30,13 +32,38 @@ const navGroups: NavGroup[] = [
   {
     label: 'Clinical operations',
     items: [
-      { name: 'Doctor Verification', icon: 'stethoscope', path: '/doctor-verification' },
-      { name: 'Clinics', icon: 'building-2', path: '/establishments' },
-      { name: 'Marketplace partners', icon: 'store', path: '/marketplace-partners' },
+      {
+        name: 'Doctor Verification',
+        icon: 'stethoscope',
+        path: '/doctor-verification',
+        permissions: ['verifyDoctors'],
+      },
+      {
+        name: 'Clinics',
+        icon: 'building-2',
+        path: '/establishments',
+        permissions: ['manageUsers'],
+      },
+      {
+        name: 'Marketplace partners',
+        icon: 'store',
+        path: '/marketplace-partners',
+        permissions: ['manageCatalog'],
+      },
       { name: 'Corporates & Insurances', icon: 'handshake', path: '/corporates-insurances' },
-      { name: 'Patients / Users', icon: 'users', path: '/users' },
-      { name: 'Patient Import', icon: 'upload', path: '/patient-import' },
-      { name: 'Ayah', icon: 'sparkles', path: '/ayah' },
+      {
+        name: 'Patients / Users',
+        icon: 'users',
+        path: '/users',
+        permissions: ['manageUsers'],
+      },
+      {
+        name: 'Anixi Premium',
+        icon: 'receipt',
+        path: '/premium',
+        permissions: ['manageUsers'],
+      },
+      { name: 'Ayah', icon: 'sparkles', path: '/ayah', permissions: ['manageUsers'] },
     ],
   },
   {
@@ -44,32 +71,52 @@ const navGroups: NavGroup[] = [
     collapsible: true,
     defaultCollapsed: true,
     items: [
-      { name: 'Community', icon: 'file-text', path: '/content', exact: true },
+      {
+        name: 'Community',
+        icon: 'file-text',
+        path: '/content',
+        exact: true,
+        permissions: ['manageContent'],
+      },
       {
         name: 'Published',
         icon: 'check-circle',
         path: '/content',
         queryParams: { status: 'Published' },
+        permissions: ['manageContent'],
       },
       {
         name: 'Drafts',
         icon: 'file-pen',
         path: '/content',
         queryParams: { status: 'Draft' },
+        permissions: ['manageContent'],
       },
       {
         name: 'Scheduled',
         icon: 'clock',
         path: '/content',
         queryParams: { status: 'Scheduled' },
+        permissions: ['manageContent'],
       },
     ],
   },
   {
     label: 'CRM',
     items: [
-      { name: 'Pending activations', icon: 'clock', path: '/pending-activations' },
-      { name: 'Team & access', icon: 'shield', path: '/team-access' },
+      {
+        name: 'Pending activations',
+        icon: 'clock',
+        path: '/pending-activations',
+        permissions: ['sendActivationReminders', 'manageUsers'],
+      },
+      {
+        name: 'Invite tracking',
+        icon: 'send-horizontal',
+        path: '/invite-tracking',
+        permissions: ['sendActivationReminders', 'manageUsers'],
+      },
+      { name: 'Team & access', icon: 'shield', path: '/team-access', permissions: ['manageTeam'] },
     ],
   },
   {
@@ -84,7 +131,12 @@ const navGroups: NavGroup[] = [
   {
     label: 'Governance',
     items: [
-      { name: 'Audit Log', icon: 'scroll-text', path: '/audit-log' },
+      {
+        name: 'Audit Log',
+        icon: 'scroll-text',
+        path: '/audit-log',
+        permissions: ['viewAudit'],
+      },
     ],
   },
 ];
@@ -98,6 +150,7 @@ const navGroups: NavGroup[] = [
 export class AdminPanelComponent implements OnInit, OnDestroy {
   isCollapsed = false;
   navGroups = navGroups;
+  visibleNavGroups: NavGroup[] = navGroups;
   /** Sidebar section expand/collapse (Community collapsed by default). */
   expandedGroups: Record<string, boolean> = {};
   adminUser: AdminUser | null = null;
@@ -119,6 +172,7 @@ export class AdminPanelComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.authService.adminUser$.subscribe((admin) => {
         this.adminUser = admin;
+        this.visibleNavGroups = this.buildVisibleNavGroups();
       })
     );
     this.sub.add(
@@ -132,6 +186,22 @@ export class AdminPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
+  }
+
+  private buildVisibleNavGroups(): NavGroup[] {
+    return this.navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => this.canSeeNavItem(item)),
+      }))
+      .filter((group) => group.items.length > 0);
+  }
+
+  canSeeNavItem(item: NavItem): boolean {
+    if (!item.permissions?.length) {
+      return true;
+    }
+    return item.permissions.some((key) => this.authService.hasPermission(key));
   }
 
   private syncRoute(url: string): void {

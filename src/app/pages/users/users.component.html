@@ -123,22 +123,22 @@
     </div>
   </section>
 
-  <div class="users-layout" [class.users-layout--detail]="!!selectedUser">
-    <section class="ops-panel users-list-panel">
+  <section class="ops-panel users-list-panel">
       <div class="ops-panel__header">
         <div>
           <p class="ops-section-label">Directory</p>
           <h2 class="ops-panel__title">Browse accounts</h2>
         </div>
-        <div class="ops-search">
-          <lucide-icon name="search" class="users-search-icon"></lucide-icon>
-          <input
-            type="search"
-            [formControl]="searchQuery"
-            placeholder="Search name, email, phone…"
-            aria-label="Search users"
-          />
-        </div>
+        @if (canImportPatients) {
+          <button
+            type="button"
+            class="ops-btn ops-btn--primary users-import-btn"
+            (click)="openPatientImport()"
+          >
+            <lucide-icon name="upload" aria-hidden="true"></lucide-icon>
+            Patient import
+          </button>
+        }
       </div>
 
       <div class="users-filters-wrap ops-tabs">
@@ -148,6 +148,7 @@
             <strong>CRM → Pending activations</strong>.
           </p>
         }
+        <div class="users-filters-toolbar">
         <div class="ops-filters" role="tablist" aria-label="Filter by role">
           @for (filter of roleFilters; track filter.value) {
             <button
@@ -161,6 +162,16 @@
             </button>
           }
         </div>
+        <div class="ops-search users-directory-search">
+          <lucide-icon name="search" class="users-search-icon"></lucide-icon>
+          <input
+            type="search"
+            [formControl]="searchQuery"
+            placeholder="Search name, email, phone…"
+            aria-label="Search users"
+          />
+        </div>
+        </div>
       </div>
 
       @if (isLoadingSkeleton) {
@@ -168,7 +179,20 @@
           <app-ops-page-skeleton variant="table" [rows]="8"></app-ops-page-skeleton>
         </div>
       } @else {
-        @if ((filteredUsers$ | async)?.length === 0) {
+        @if (directoryError) {
+          <div class="ops-empty" role="alert">
+            <div class="ops-empty__icon" aria-hidden="true">
+              <lucide-icon name="triangle-alert"></lucide-icon>
+            </div>
+            <p class="ops-empty__title">Could not load users</p>
+            <p class="ops-empty__text">
+              {{ directoryError }}
+            </p>
+            <button type="button" class="ops-btn ops-btn--secondary" (click)="retryDirectory()">
+              Try again
+            </button>
+          </div>
+        } @else if ((filteredUsers$ | async)?.length === 0) {
           <div class="ops-empty">
             <div class="ops-empty__icon" aria-hidden="true">
               <lucide-icon name="users"></lucide-icon>
@@ -227,19 +251,21 @@
           ></app-ops-pagination>
         }
       }
-    </section>
+  </section>
 
-    @if (selectedUser) {
-      <aside class="ops-panel users-detail" aria-label="User profile">
-        <div class="ops-panel__header">
-          <div>
-            <p class="ops-section-label">Profile</p>
-            <h2 class="ops-panel__title">Account details</h2>
-          </div>
-          <button type="button" class="ops-btn ops-btn--secondary" (click)="clearSelection()">
-            Close
-          </button>
-        </div>
+  <nz-modal
+    [nzVisible]="detailModalVisible"
+    [nzTitle]="selectedUser ? displayName(selectedUser) : 'Account details'"
+    [nzWidth]="760"
+    [nzFooter]="null"
+    [nzCentered]="true"
+    nzClassName="marketplace-detail-modal"
+    (nzOnCancel)="clearSelection()"
+    (nzVisibleChange)="onDetailModalVisibleChange($event)"
+  >
+    <ng-container *nzModalContent>
+      @if (selectedUser) {
+        <div class="ops-modal-detail-body users-detail users-detail--modal" aria-label="User profile">
         <div class="users-detail__body">
           <div class="users-detail__identity">
             <span class="ops-avatar users-detail__avatar" aria-hidden="true">
@@ -374,7 +400,25 @@
             }
           </p>
         </div>
-      </aside>
-    }
-  </div>
+        </div>
+      }
+    </ng-container>
+  </nz-modal>
+
+  <nz-modal
+    [nzVisible]="importModalVisible"
+    nzTitle="Patient bulk import"
+    [nzWidth]="960"
+    [nzFooter]="null"
+    [nzCentered]="true"
+    nzClassName="users-import-modal"
+    (nzOnCancel)="closePatientImport()"
+    (nzVisibleChange)="onImportModalVisibleChange($event)"
+  >
+    <ng-container *nzModalContent>
+      @if (importModalVisible) {
+        <app-patient-import [embedded]="true"></app-patient-import>
+      }
+    </ng-container>
+  </nz-modal>
 </div>

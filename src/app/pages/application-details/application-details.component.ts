@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, DestroyRef, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   displayNotificationMessage,
   ERROR_NOTIFICATION_BOX_POSITION,
@@ -82,9 +83,11 @@ export class ApplicationDetailsComponent {
   constructor(
     public utilFunctions: UtilFunctions,
     private fireStoreService: FirestoreService,
-    private notification: NzNotificationService
+    private notification: NzNotificationService,
+    destroyRef: DestroyRef
   ) {
-    this.details$.subscribe((doctor) => {
+    // getDoctorsById polls every 15s; stop when the drawer/modal is destroyed.
+    this.details$.pipe(takeUntilDestroyed(destroyRef)).subscribe((doctor) => {
       this.doctor = doctor;
       this.profilePhotoFailed = false;
       this.isLoadingDetail = false;

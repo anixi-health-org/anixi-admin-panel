@@ -1,5 +1,19 @@
+.patient-import-page--embedded {
+  padding: 0;
+}
+
+.patient-import-page--embedded .import-upload-panel {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
 .import-upload-body {
   padding: 0.35rem 1.15rem 1.25rem;
+}
+
+.patient-import-page--embedded .import-upload-body {
+  padding: 0 0 0.5rem;
 }
 
 .import-actions {

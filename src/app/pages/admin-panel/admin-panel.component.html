@@ -20,7 +20,7 @@
       <div class="sider-divider"></div>
 
       <nav class="sider-nav" aria-label="Admin navigation">
-        @for (group of navGroups; track group.label) {
+        @for (group of visibleNavGroups; track group.label) {
           <div class="nav-group" [class.nav-group--active]="isGroupActive(group)">
             @if (!isCollapsed) {
               @if (group.collapsible) {

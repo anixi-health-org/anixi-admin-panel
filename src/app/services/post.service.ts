@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { from, interval, map, Observable, startWith, switchMap } from 'rxjs';
+import { catchError, from, interval, map, Observable, of, startWith, switchMap } from 'rxjs';
 import {
   buildPatientBody,
   buildSearchText,
@@ -510,12 +510,35 @@ export class PostService {
     return interval(30_000).pipe(
       startWith(0),
       switchMap(() => from(this.djangoApi.listAdminPosts())),
-      map((rows) => ({
-        data: rows
-          .map((row) => this.mapDjangoPost(row))
-          .sort((a, b) => parseTimestamp(b.timeStamp).getTime() - parseTimestamp(a.timeStamp).getTime()),
-        loading: false,
-      })),
+      map((rows) => ({ data: this.sortAdminPosts(rows), loading: false })),
     );
+  }
+
+  /**
+   * Same 30s poll as fetchAdminPost, but a failed request emits an error marker
+   * instead of ending the stream, so the next tick can recover.
+   */
+  watchAdminPosts(): Observable<{ data: IGroupPost[] | null; loading: boolean; error: string | null }> {
+    return interval(30_000).pipe(
+      startWith(0),
+      switchMap(() =>
+        from(this.djangoApi.listAdminPosts()).pipe(
+          map((rows) => ({ data: this.sortAdminPosts(rows), loading: false, error: null })),
+          catchError((err: unknown) =>
+            of({
+              data: null,
+              loading: false,
+              error: err instanceof Error && err.message ? err.message : 'Could not load content.',
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  private sortAdminPosts(rows: Record<string, unknown>[]): IGroupPost[] {
+    return rows
+      .map((row) => this.mapDjangoPost(row))
+      .sort((a, b) => parseTimestamp(b.timeStamp).getTime() - parseTimestamp(a.timeStamp).getTime());
   }
 }

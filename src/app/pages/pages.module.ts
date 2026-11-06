@@ -8,7 +8,7 @@ import { DoctorVerificationComponent } from './doctor-verification/doctor-verifi
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import {NzIconModule} from 'ng-zorro-antd/icon';
-import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
+import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, Receipt, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
 import {NzAvatarModule} from 'ng-zorro-antd/avatar';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ApplicationDetailsComponent } from './application-details/application-details.component'
@@ -42,6 +42,8 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
+import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
+import { PremiumComponent } from './premium/premium.component';
 import { OrdersComponent } from './orders/orders.component';
 import { RichTextEditorComponent } from '../components/rich-text-editor/rich-text-editor.component';
 import { OpsPaginationComponent } from '../components/ops-pagination/ops-pagination.component';
@@ -72,6 +74,8 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     AuditLogComponent,
     TeamAccessComponent,
     PendingActivationsComponent,
+    InviteTrackingComponent,
+    PremiumComponent,
     OrdersComponent,
     AnixiLogoComponent,
     AdminProfileMenuComponent,
@@ -95,7 +99,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
       ShieldCheck, Sparkles, Download, ExternalLink, Search, Calendar,
       ClipboardList, CheckCircle, FilePen, Clock, ChartColumn, BarChart3,
       ScrollText, Shield, Building2, Store, Upload, ShoppingBag, Heart,
-      Paperclip, SendHorizontal, X, Handshake
+      Paperclip, SendHorizontal, Receipt, X, Handshake
     }),
     NzButtonComponent,
     NgxEchartsDirective,

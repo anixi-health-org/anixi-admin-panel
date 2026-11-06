@@ -12,11 +12,21 @@ import {
 } from 'rxjs';
 import { FirestoreService } from '../../services/firestore.service';
 import {
+  formatConsultTypesSummary,
+  formatMedicalAidSummary,
   formatMemberRole,
+  formatMemberStatus,
   formatPracticeLocations,
+  formatPracticeOrgLabel,
+  formatPublicListingSummary,
+  formatRoomsSummary,
   getPracticeName,
   getPracticeOrgType,
   isClinicAdminMember,
+  isClinicianMember,
+  memberContactLine,
+  normalizeBillingProfile,
+  otherStaffMembers,
   practiceMatchesSearch,
   PracticeMemberRecord,
   PracticeRecord,
@@ -33,6 +43,8 @@ import { paginateItems } from '../../utils/pagination.utils';
 export class EstablishmentsComponent implements OnInit {
   isLoadingSkeleton = true;
   selectedPractice: PracticeRecord | null = null;
+  detailModalVisible = false;
+  detailLoading = false;
   searchQuery = new FormControl('');
   pageIndex = 1;
   pageSize = 25;
@@ -105,6 +117,54 @@ export class EstablishmentsComponent implements OnInit {
     return formatUserTimestamp(practice.createdAt);
   }
 
+  updated(practice: PracticeRecord): string {
+    return formatUserTimestamp(practice.updatedAt);
+  }
+
+  orgLabel(practice: PracticeRecord): string {
+    return formatPracticeOrgLabel(practice);
+  }
+
+  clinicCode(practice: PracticeRecord): string {
+    return String(practice.clinicCode ?? '').trim() || 'Not provided';
+  }
+
+  medicalAid(practice: PracticeRecord): string {
+    return formatMedicalAidSummary(practice);
+  }
+
+  consultTypes(practice: PracticeRecord): string {
+    return formatConsultTypesSummary(practice);
+  }
+
+  rooms(practice: PracticeRecord): string {
+    return formatRoomsSummary(practice);
+  }
+
+  publicListing(practice: PracticeRecord) {
+    return formatPublicListingSummary(practice);
+  }
+
+  billing(practice: PracticeRecord) {
+    return normalizeBillingProfile(practice.billingProfile);
+  }
+
+  practiceLocations(practice: PracticeRecord) {
+    return Array.isArray(practice.locations) ? practice.locations : [];
+  }
+
+  memberStatus(member: PracticeMemberRecord): string {
+    return formatMemberStatus(member);
+  }
+
+  memberContact(member: PracticeMemberRecord): string {
+    return memberContactLine(member);
+  }
+
+  staffMembers(members: PracticeMemberRecord[] | null): PracticeMemberRecord[] {
+    return otherStaffMembers(members);
+  }
+
   memberRole(member: PracticeMemberRecord): string {
     return formatMemberRole(member.role);
   }
@@ -120,16 +180,40 @@ export class EstablishmentsComponent implements OnInit {
   }
 
   doctors(members: PracticeMemberRecord[] | null): PracticeMemberRecord[] {
-    return (members ?? []).filter((m) => !isClinicAdminMember(m));
+    return (members ?? []).filter((m) => isClinicianMember(m));
   }
 
   selectPractice(practice: PracticeRecord): void {
     this.selectedPractice = practice;
+    this.detailLoading = true;
     this.members$ = this.firestoreService.getPracticeMembers(practice.id);
+    this.detailModalVisible = true;
+    this.firestoreService.getPracticeById(practice.id).subscribe({
+      next: (full) => {
+        if (full && this.selectedPractice?.id === full.id) {
+          this.selectedPractice = full;
+        }
+        this.detailLoading = false;
+      },
+      error: () => {
+        this.detailLoading = false;
+      },
+    });
   }
 
   clearSelection(): void {
+    this.detailModalVisible = false;
     this.selectedPractice = null;
+    this.detailLoading = false;
     this.members$ = of([]);
+  }
+
+  onDetailModalVisibleChange(visible: boolean): void {
+    this.detailModalVisible = visible;
+    if (!visible) {
+      this.selectedPractice = null;
+      this.detailLoading = false;
+      this.members$ = of([]);
+    }
   }
 }

@@ -1,0 +1,250 @@
+<div class="ops-page premium-page">
+  <header class="premium-hero">
+    <div class="premium-hero__title-row">
+      <div class="premium-hero__identity">
+        <p class="premium-hero__eyebrow">Platform</p>
+        <h1 class="premium-hero__title">Anixi Premium</h1>
+      </div>
+      @if (plan) {
+        <span class="premium-sale-badge" [class.premium-sale-badge--live]="plan.onSale">
+          {{ plan.onSale ? 'On sale' : 'Off sale' }}
+        </span>
+      }
+    </div>
+    <p class="premium-hero__subtitle">
+      Prices, paid features, and subscribers. Checkout runs through PayFast.
+    </p>
+  </header>
+
+  <section class="premium-stats" aria-label="Subscription summary">
+    <article class="premium-stat premium-stat--featured">
+      <p class="premium-stat__label">Premium now</p>
+      <p class="premium-stat__value">{{ summary ? summary.premiumNow : '…' }}</p>
+      <p class="premium-stat__hint">Paid up to date</p>
+    </article>
+    <article class="premium-stat">
+      <p class="premium-stat__label">Monthly</p>
+      <p class="premium-stat__value">{{ summary ? summary.monthly : '…' }}</p>
+      <p class="premium-stat__hint">Billed every month</p>
+    </article>
+    <article class="premium-stat">
+      <p class="premium-stat__label">Yearly</p>
+      <p class="premium-stat__value">{{ summary ? summary.yearly : '…' }}</p>
+      <p class="premium-stat__hint">Billed every year</p>
+    </article>
+    <article class="premium-stat">
+      <p class="premium-stat__label">Renewing</p>
+      <p class="premium-stat__value">{{ summary ? summary.renewing : '…' }}</p>
+      <p class="premium-stat__hint">Not cancelled</p>
+    </article>
+    <article class="premium-stat">
+      <p class="premium-stat__label">Monthly revenue</p>
+      <p class="premium-stat__value">{{ summary ? rands(summary.monthlyRevenueCents) : '…' }}</p>
+      <p class="premium-stat__hint">Renewing plans (yearly ÷ 12)</p>
+    </article>
+  </section>
+
+  <section class="premium-card premium-plan">
+    <div class="premium-card__header">
+      <div>
+        <p class="ops-section-label">Catalog</p>
+        <h2 class="premium-card__title">Plan &amp; pricing</h2>
+      </div>
+    </div>
+    <div class="premium-card__body">
+      @if (planError) {
+        <p class="ops-field__error" role="alert">{{ planError }}</p>
+      } @else if (isLoadingPlan || !draft) {
+        <p class="premium-muted">Loading the plan…</p>
+      } @else {
+        @if (!plan?.onSale) {
+          <div class="premium-banner premium-banner--info" role="status">
+            <strong>Premium is off sale.</strong>
+            Warriors are not charged and paid features stay open until you set a price and put the plan on sale.
+          </div>
+        } @else {
+          <div class="premium-banner premium-banner--live" role="status">
+            <strong>Premium is on sale.</strong>
+            Ticked features below require an active subscription (when the app enforces the plan).
+          </div>
+        }
+
+        <div class="premium-grid">
+          <label class="ops-field">
+            <span class="ops-field__label">Name</span>
+            <input class="ops-input" [(ngModel)]="draft.name" [disabled]="!canManage" maxlength="80" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Short description</span>
+            <input class="ops-input" [(ngModel)]="draft.description" [disabled]="!canManage" maxlength="255" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Monthly price (rand)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.monthlyRands)" />
+            @if (priceError(draft.monthlyRands); as message) {
+              <span class="ops-field__error" role="alert">{{ message }}</span>
+            }
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Yearly price (rand)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.yearlyRands)" />
+            @if (priceError(draft.yearlyRands); as message) {
+              <span class="ops-field__error" role="alert">{{ message }}</span>
+            }
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Free document storage (GB)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.freeStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Premium document storage (GB)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.premiumStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+          </label>
+        </div>
+
+        <div class="premium-paid-block">
+          <div class="premium-paid-block__head">
+            <div>
+              <h3 class="premium-paid-block__title">Paid features</h3>
+              <p class="premium-paid-block__intro">
+                {{ selectedCount }} of {{ totalFeatureOptions }} require Premium. Warriors must upgrade to use ticked items when the plan is on
+                sale. Reminders, records, appointments, doctor messaging, and crisis help always stay free.
+              </p>
+            </div>
+            <span class="premium-paid-count">{{ selectedCount }} paid</span>
+          </div>
+
+          <div class="premium-feature-board" role="group" aria-label="Premium feature toggles">
+            @for (group of featureGroups; track group.group) {
+              <p class="premium-feature-board__heading">{{ group.group }}</p>
+              @for (option of group.options; track option.key) {
+                <label
+                  class="premium-feature-tile"
+                  [class.premium-feature-tile--paid]="draft.features[option.key]"
+                >
+                  <input
+                    type="checkbox"
+                    class="premium-feature-tile__check"
+                    [(ngModel)]="draft.features[option.key]"
+                    [disabled]="!canManage"
+                  />
+                  <span class="premium-feature-tile__badge">
+                    {{ draft.features[option.key] ? 'Premium' : 'Free for all' }}
+                  </span>
+                  <span class="premium-feature-tile__label">{{ option.label }}</span>
+                  <span class="premium-feature-tile__hint">{{ option.hint }}</span>
+                </label>
+              }
+            }
+          </div>
+
+          @if (draft.features.ayah_unlimited_chat) {
+            <label class="ops-field premium-daily">
+              <span class="ops-field__label">Free messages to Ayah per day (non‑Premium)</span>
+              <input
+                class="ops-input"
+                inputmode="numeric"
+                [(ngModel)]="draft.freeDailyMessages"
+                [disabled]="!canManage"
+              />
+              <span class="ops-field__hint">Resets daily at midnight in the Warrior’s timezone.</span>
+            </label>
+          }
+        </div>
+
+        @if (canManage) {
+          <div class="premium-actions">
+            <button type="button" class="premium-btn premium-btn--secondary" [disabled]="isSaving" (click)="save()">
+              Save changes
+            </button>
+            @if (plan?.isActive) {
+              <button type="button" class="premium-btn premium-btn--outline" [disabled]="isSaving" (click)="save(false)">
+                Take off sale
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="premium-btn premium-btn--primary"
+                [disabled]="isSaving || !draftReadyForSale"
+                (click)="save(true)"
+              >
+                Put on sale
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="premium-card premium-subscribers">
+    <div class="premium-card__header premium-subs-header">
+      <div>
+        <p class="ops-section-label">Billing</p>
+        <h2 class="premium-card__title">Subscribers</h2>
+      </div>
+      <label class="premium-filter">
+        <span class="sr-only">Status</span>
+        <select class="ops-select" [(ngModel)]="statusFilter" (ngModelChange)="applyStatusFilter()">
+          <option value="">Every status</option>
+          <option value="active">Active</option>
+          <option value="cancelled">Ends at period end</option>
+          <option value="pending">Waiting for payment</option>
+          <option value="failed">Payment failed</option>
+        </select>
+      </label>
+    </div>
+    <div class="premium-card__body premium-card__body--flush">
+      @if (subscribersError) {
+        <div class="ops-empty" role="alert">
+          <p class="ops-empty__title">Could not load subscribers</p>
+          <p class="ops-empty__text">{{ subscribersError }}</p>
+        </div>
+      } @else if (!isLoadingSubscribers && subscribers.length === 0) {
+        <div class="ops-empty">
+          <p class="ops-empty__title">No subscribers yet</p>
+          <p class="ops-empty__text">Warriors who subscribe to Premium appear here.</p>
+        </div>
+      } @else {
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Warrior</th>
+                <th>Status</th>
+                <th>Plan</th>
+                <th>Paid through</th>
+                <th>Since</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sub of subscribers; track sub.id) {
+                <tr>
+                  <td>
+                    <span class="premium-name">{{ sub.displayName }}</span>
+                    <span class="premium-muted">{{ sub.email }}</span>
+                  </td>
+                  <td><span class="ops-badge ops-badge--{{ statusTone(sub.status) }}">{{ statusLabel(sub.status) }}</span></td>
+                  <td>
+                    {{ rands(sub.amountCents) }} {{ sub.interval === 'yearly' ? 'a year' : 'a month' }}
+                    <span class="premium-muted">{{ providerLabel(sub.provider) }}</span>
+                  </td>
+                  <td>{{ sub.currentPeriodEnd ? (sub.currentPeriodEnd | date: 'd MMM y') : 'Not paid yet' }}</td>
+                  <td>{{ (sub.startedAt || sub.createdAt) | date: 'd MMM y' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-ops-pagination
+          [total]="total"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          itemLabel="subscribers"
+          (pageIndexChange)="onPageIndexChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)"
+        ></app-ops-pagination>
+      }
+    </div>
+  </section>
+</div>

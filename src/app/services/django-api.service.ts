@@ -9,6 +9,8 @@ import {
   SponsorProgramme,
   SponsorProgrammeRow,
 } from '../models/sponsor';
+import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
+import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
 import { isUnusableProfileMediaUrl } from '../utils/doctor-record.utils';
 
 function sponsorQuery(filters?: Record<string, string | undefined>): string {
@@ -749,6 +751,68 @@ export class DjangoApiService {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return this.request<Array<Record<string, unknown>>>(
       `/api/v1/auth/admin/pending-activations/${suffix}`,
+    );
+  }
+
+  /**
+   * Latest pending activations plus the real platform total. The API has no offset,
+   * so `truncated` means older patients exist beyond `limit` (max 1000).
+   */
+  async listPendingActivationsWithTotal(params?: { practiceId?: string; limit?: number }) {
+    const qs = new URLSearchParams({ includeTotal: '1' });
+    if (params?.practiceId) qs.set('practiceId', params.practiceId);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const { data, metadata } = await this.requestEnvelope<Array<Record<string, unknown>>>(
+      `/api/v1/auth/admin/pending-activations/?${qs.toString()}`,
+    );
+    const rows = data ?? [];
+    const total = Number(metadata?.['total']);
+    return {
+      rows,
+      total: Number.isFinite(total) ? total : rows.length,
+      truncated: Boolean(metadata?.['truncated']),
+    };
+  }
+
+  getPremiumPlan() {
+    return this.request<PremiumPlan>('/api/v1/subscriptions/admin/plan/');
+  }
+
+  updatePremiumPlan(patch: Partial<PremiumPlanUpdate>) {
+    return this.request<PremiumPlan>('/api/v1/subscriptions/admin/plan/', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  listPremiumSubscribers(params: { status?: string; q?: string; page?: number; pageSize?: number }) {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') qs.set(key, String(value));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return this.requestEnvelope<{ summary: PremiumSummary; results: PremiumSubscriber[] }>(
+      `/api/v1/subscriptions/admin/subscribers/${suffix}`,
+    );
+  }
+
+  /** Invite tracking: who received the app invite, opened it, opened the app and activated. */
+  listAppInvites(params: {
+    days?: number;
+    stage?: string;
+    channel?: string;
+    practiceId?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') qs.set(key, String(value));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return this.requestEnvelope<{ summary: AppInviteSummary; results: AppInviteRow[] }>(
+      `/api/v1/notifications/admin/app-invites/${suffix}`,
     );
   }
 

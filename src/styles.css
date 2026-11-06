@@ -344,16 +344,7 @@ body.content-modal-open {
 }
 
 .users-layout {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.2fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-@media (max-width: 960px) {
-  .users-layout {
-    grid-template-columns: 1fr;
-  }
+  display: block;
 }
 
 .ops-section-label {
@@ -993,6 +984,78 @@ body.content-modal-open {
 .marketplace-detail-modal .ant-modal-header {
   padding: 1rem 1.35rem 0.85rem;
   margin-bottom: 0;
+}
+
+.marketplace-detail-modal .ops-modal-detail-body {
+  max-height: min(72vh, 720px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.marketplace-detail-modal .ops-modal-detail-body app-application-details {
+  display: block;
+  height: auto;
+  min-height: 0;
+}
+
+.users-detail--modal .users-detail__body,
+.orders-detail--modal .orders-detail__body {
+  padding: 0;
+}
+
+/* Admin tenant / partner detail blocks (clinics, sponsors, etc.) */
+.admin-entity-detail {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.admin-entity-detail__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-entity-detail__section h3 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-heading, inherit);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a968e;
+}
+
+.admin-entity-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.admin-entity-detail__full {
+  grid-column: 1 / -1;
+}
+
+.admin-entity-detail__grid dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.admin-entity-detail__grid dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #1f2a26;
+  word-break: break-word;
+}
+
+.admin-entity-detail__multiline {
+  white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 /* ── Glass polish: depth, motion and calm detail ─────────────────────────── */
