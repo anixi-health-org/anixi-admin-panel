@@ -99,6 +99,12 @@ const navGroups: NavGroup[] = [
         queryParams: { status: 'Scheduled' },
         permissions: ['manageContent'],
       },
+      {
+        name: 'Reports',
+        icon: 'triangle-alert',
+        path: '/content/reports',
+        permissions: ['manageContent'],
+      },
     ],
   },
   {

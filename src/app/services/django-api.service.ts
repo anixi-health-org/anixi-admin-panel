@@ -11,6 +11,12 @@ import {
 } from '../models/sponsor';
 import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
 import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
+import {
+  CommunityReport,
+  CommunityReportAction,
+  CommunityReportResolution,
+  CommunityReportStatusFilter,
+} from '../models/community-report';
 import { isUnusableProfileMediaUrl } from '../utils/doctor-record.utils';
 
 function sponsorQuery(filters?: Record<string, string | undefined>): string {
@@ -21,6 +27,17 @@ function sponsorQuery(filters?: Record<string, string | undefined>): string {
   }
   const qs = params.toString();
   return qs ? `?${qs}` : '';
+}
+
+/** Error from a Django envelope response; `status` is the HTTP status code. */
+export class DjangoApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'DjangoApiError';
+  }
 }
 
 type Envelope<T> = {
@@ -252,7 +269,7 @@ export class DjangoApiService {
         typeof json.error === 'string'
           ? json.error
           : JSON.stringify(json.error ?? `Request failed (${res.status})`);
-      throw new Error(message);
+      throw new DjangoApiError(message, res.status);
     }
     return json.data;
   }
@@ -719,6 +736,22 @@ export class DjangoApiService {
     );
   }
 
+  listCommunityReports(status: CommunityReportStatusFilter = 'pending') {
+    return this.request<CommunityReport[]>(
+      `/api/v1/community/moderation/reports/?status=${encodeURIComponent(status)}`,
+    );
+  }
+
+  resolveCommunityReport(reportId: string | number, action: CommunityReportAction, note?: string) {
+    const body: Record<string, unknown> = { action };
+    const trimmed = note?.trim();
+    if (trimmed) body['note'] = trimmed;
+    return this.request<CommunityReportResolution>(
+      `/api/v1/community/moderation/reports/${encodeURIComponent(String(reportId))}/`,
+      { method: 'POST', body: JSON.stringify(body) },
+    );
+  }
+
   listAdminTeam() {
     return this.request<Array<Record<string, unknown>>>('/api/v1/auth/admin/team/');
   }
@@ -1071,7 +1104,24 @@ export class DjangoApiService {
     }>(`/api/v1/patients/roster/import-jobs/${encodeURIComponent(jobId)}/`);
   }
 
-  async streamCompanion(message: string, agentId: string): Promise<string> {
+  /** Ayah cards waiting for this admin's approval (admin actions only). */
+  async listAyahCards(): Promise<AyahCard[]> {
+    const rows = await this.request<AyahCard[]>('/api/v1/companion/drafts/');
+    return (rows ?? []).filter((row) => row.type === 'admin_action');
+  }
+
+  resolveAyahCard(id: string, decision: 'approved' | 'rejected') {
+    return this.request<AyahCard>(`/api/v1/companion/drafts/${encodeURIComponent(id)}/resolve/`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    });
+  }
+
+  async streamCompanion(
+    message: string,
+    agentId: string,
+    options: { threadId?: string; context?: Record<string, unknown> } = {},
+  ): Promise<string> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'X-Client': 'admin-panel',
@@ -1080,7 +1130,7 @@ export class DjangoApiService {
     const res = await fetch(`${environment.apiUrl}/api/v1/companion/stream/`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message, agentId }),
+      body: JSON.stringify({ message, agentId, threadId: options.threadId, context: options.context ?? {} }),
     });
     if (!res.ok || !res.body) {
       throw new Error('Ayah is unavailable right now.');
@@ -1100,14 +1150,36 @@ export class DjangoApiService {
         if (!trimmed.startsWith('data:')) continue;
         const payload = trimmed.slice(5).trim();
         if (!payload || payload === '[DONE]') continue;
+        let event: {
+          type?: string;
+          delta?: string;
+          text?: string;
+          error?: unknown;
+          payload?: { text?: string; delta?: string; error?: unknown };
+        };
         try {
-          const event = JSON.parse(payload) as { type?: string; delta?: string; text?: string };
-          text += event.delta || event.text || '';
+          event = JSON.parse(payload);
         } catch {
-          text += payload;
+          continue; // Not an event; never show raw stream data as Ayah's words.
+        }
+        // Mastra streams words as {type: 'text-delta', payload: {text}}; older servers sent {delta} or {text}.
+        if (event.type === 'text-delta' || event.type === 'delta' || event.type === undefined) {
+          text += event.payload?.text || event.payload?.delta || event.delta || event.text || '';
+        } else if (event.type === 'error') {
+          throw new Error('Ayah could not answer just now. Try again.');
         }
       }
     }
     return text;
   }
 }
+
+export type AyahCard = {
+  id: string;
+  type: string;
+  status: string;
+  title: string;
+  summary: string;
+  createdAt: string;
+  payload?: { action?: string; result?: Record<string, unknown>; copy?: { action?: string; done?: string } };
+};

@@ -1,0 +1,92 @@
+.reports-table td {
+  vertical-align: top;
+}
+
+.reports-target {
+  min-width: 18rem;
+  max-width: 28rem;
+}
+
+.reports-target__row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.reports-target__copy {
+  min-width: 0;
+}
+
+.reports-target__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.reports-thumb {
+  width: 3.25rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  background: #f1f2f4;
+}
+
+.reports-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.reports-text--muted,
+.reports-sub {
+  color: #66758a;
+  font-size: 0.8125rem;
+}
+
+.reports-details {
+  margin: 0.25rem 0 0;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.reports-date {
+  white-space: nowrap;
+}
+
+.reports-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.reports-actions .ops-btn {
+  white-space: nowrap;
+}
+
+.reports-modal__text {
+  margin: 0 0 0.75rem;
+}
+
+.reports-modal__quote {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid #d0d5dd;
+  background: #f9fafb;
+  color: #344054;
+  white-space: pre-line;
+  max-height: 10rem;
+  overflow: auto;
+}
+
+.reports-modal__note {
+  min-height: 80px;
+}

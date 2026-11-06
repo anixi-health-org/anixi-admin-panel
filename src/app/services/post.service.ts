@@ -11,7 +11,7 @@ import {
 } from '../../interfaces/IgroupPost';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
-import { DjangoApiService } from './django-api.service';
+import { DjangoApiError, DjangoApiService } from './django-api.service';
 
 export type PublishCommunityInput = {
   title: string;
@@ -195,8 +195,13 @@ export class PostService {
       try {
         const updated = await this.djangoApi.patchPost(postId!, payload);
         return String(updated['id'] ?? postId);
-      } catch {
-        /* fall through to create if stale id */
+      } catch (error) {
+        // Only a post that no longer exists may be recreated. Any other failure
+        // (validation, permission, network) must surface, or the edit would
+        // silently publish a duplicate.
+        if (!(error instanceof DjangoApiError && error.status === 404)) {
+          throw error;
+        }
       }
     }
 
@@ -355,9 +360,10 @@ export class PostService {
       postIds.push(serverId);
     }
 
+    // Archive only the copies for communities that were removed from this batch.
     for (const post of input.existingPosts) {
       if (post.id && this.isServerPostId(post.id) && !keepIds.has(post.id)) {
-        await this.deleteGroupPost(post.id);
+        await this.archiveRemovedBatchCopy(post, input.contentBatchId);
       }
     }
 
@@ -371,6 +377,29 @@ export class PostService {
       status: input.status,
       contentBatchId: input.contentBatchId,
     };
+  }
+
+  /**
+   * Archive one community copy and detach it from its batch, so later batch-wide
+   * status changes (publish, archive) do not bring the removed community back.
+   */
+  private async archiveRemovedBatchCopy(post: IGroupPost, contentBatchId: string): Promise<void> {
+    const archivedAt = new Date().toISOString();
+    const communities = post.groupName ? [post.groupName] : [];
+    await this.djangoApi.patchPost(post.id, {
+      status: 'Archived',
+      published: false,
+      archivedAt,
+      contentBatchId: '',
+      communities,
+      metadata: {
+        status: 'Archived',
+        archivedAt,
+        contentBatchId: '',
+        communities,
+        removedFromContentBatchId: contentBatchId,
+      },
+    });
   }
 
   async getPostsByBatchId(contentBatchId: string): Promise<IGroupPost[]> {
