@@ -1,0 +1,124 @@
+<article class="ar-card" [attr.data-status]="response.status">
+  <header class="ar-head">
+    <h2 class="ar-title">{{ response.title }}</h2>
+    <span class="ar-status">{{ statusLabel }}</span>
+  </header>
+
+  @if (response.lead) {
+    <p class="ar-lead">{{ response.lead }}</p>
+  }
+
+  @if (response.metrics.length) {
+    <div class="ar-metrics">
+      @for (metric of response.metrics; track metric.label) {
+        <div class="ar-metric" [attr.data-tone]="metric.tone">
+          <p class="ar-metric__value">{{ metric.value }}</p>
+          <p class="ar-metric__label">{{ metric.label }}</p>
+          @if (metric.hint) {
+            <p class="ar-metric__hint">{{ metric.hint }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (response.findings.length) {
+    <section class="ar-section">
+      <h3 class="ar-section__title">Key findings</h3>
+      <ul class="ar-findings">
+        @for (finding of response.findings; track finding.heading) {
+          <li class="ar-finding" [attr.data-tone]="finding.tone">
+            <lucide-icon [name]="findingIcon(finding.tone)" class="ar-finding__icon" aria-hidden="true"></lucide-icon>
+            <div>
+              <p class="ar-finding__heading">{{ finding.heading }}</p>
+              <p class="ar-finding__detail">{{ finding.detail }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (response.table) {
+    <section class="ar-section">
+      @if (response.table.caption) {
+        <h3 class="ar-section__title">{{ response.table.caption }}</h3>
+      }
+      <div class="ar-table-wrap">
+        <table class="ar-table">
+          <thead>
+            <tr>
+              @for (column of response.table.columns; track $index) {
+                <th scope="col">{{ column }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of response.table.rows; track $index) {
+              <tr>
+                @for (cell of row; track $index) {
+                  <td>{{ cell }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (response.limitations.length) {
+    <section class="ar-limits">
+      <lucide-icon name="triangle-alert" class="ar-limits__icon" aria-hidden="true"></lucide-icon>
+      <ul>
+        @for (limit of response.limitations; track $index) {
+          <li>{{ limit }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (response.nextAction; as next) {
+    <section class="ar-next">
+      <h3 class="ar-next__question">{{ next.question }}</h3>
+      @if (next.submitLabel) {
+        <div class="ar-choices" role="radiogroup" [attr.aria-label]="next.question">
+          @for (option of next.options; track option.label; let i = $index) {
+            <label class="ar-choice" [class.ar-choice--on]="selected === i">
+              <input type="radio" [name]="choiceGroup" [value]="i" [(ngModel)]="selected" [disabled]="disabled" />
+              <span>{{ option.label }}</span>
+            </label>
+          }
+        </div>
+        <button type="button" class="ops-btn ops-btn--primary ar-submit" [disabled]="disabled" (click)="submit()">
+          {{ next.submitLabel }}
+        </button>
+      } @else {
+        <div class="ar-buttons">
+          @for (option of next.options; track option.label) {
+            <button type="button" class="ops-btn ops-btn--secondary" [disabled]="disabled" (click)="pick(option.prompt)">
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      }
+      <p class="ar-next__note">Choosing asks Ayah to prepare it. Nothing changes until you approve the card.</p>
+    </section>
+  }
+
+  @if (response.checks.length) {
+    <footer class="ar-checks">
+      <button type="button" class="ar-checks__toggle" (click)="showChecks = !showChecks" [attr.aria-expanded]="showChecks">
+        What Ayah checked ({{ response.checks.length }})
+        <lucide-icon name="chevron-down" class="ar-checks__chevron" [class.ar-checks__chevron--open]="showChecks" aria-hidden="true"></lucide-icon>
+      </button>
+      @if (showChecks) {
+        <ol class="ar-checks__list">
+          @for (check of response.checks; track $index) {
+            <li [attr.data-status]="check.status">{{ check.step }}</li>
+          }
+        </ol>
+      }
+    </footer>
+  }
+</article>

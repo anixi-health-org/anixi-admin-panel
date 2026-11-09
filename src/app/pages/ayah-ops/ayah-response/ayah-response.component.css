@@ -1,0 +1,350 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Global h2/h3 use the serif display face; card headings stay in the body face. */
+.ar-title,
+.ar-section__title,
+.ar-next__question {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+}
+
+.ar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 1rem;
+  border-radius: var(--anixi-radius);
+  background: #fff;
+  border: 1px solid var(--anixi-border);
+  box-shadow: var(--anixi-shadow-md);
+}
+
+.ar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ar-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--anixi-text);
+}
+
+.ar-status {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--anixi-green-soft);
+  color: var(--anixi-green);
+}
+
+[data-status='partial_success'] .ar-status,
+[data-status='needs_confirmation'] .ar-status {
+  background: #fdf3e2;
+  color: #9a5b0b;
+}
+
+[data-status='failed'] .ar-status {
+  background: #fdecec;
+  color: #a12a2a;
+}
+
+.ar-lead {
+  margin: -0.35rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--anixi-text-secondary);
+}
+
+/* Headline numbers */
+.ar-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.ar-metric {
+  flex: 1 1 9.5rem;
+  min-width: 0;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--anixi-radius-sm);
+  background: var(--anixi-surface);
+  border: 1px solid var(--anixi-border);
+}
+
+.ar-metric__value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--anixi-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ar-metric[data-tone='warning'] .ar-metric__value {
+  color: #9a5b0b;
+}
+
+.ar-metric[data-tone='critical'] .ar-metric__value {
+  color: #a12a2a;
+}
+
+.ar-metric__label {
+  margin: 0.3rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--anixi-text-secondary);
+}
+
+.ar-metric__hint {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  color: #8a978f;
+}
+
+/* Sections */
+.ar-section__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--anixi-text);
+}
+
+.ar-findings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-finding {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.ar-finding__icon {
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.15rem;
+  color: var(--anixi-green-muted);
+}
+
+.ar-finding[data-tone='success'] .ar-finding__icon {
+  color: #2f7a4d;
+}
+
+.ar-finding[data-tone='warning'] .ar-finding__icon {
+  color: #c27c12;
+}
+
+.ar-finding[data-tone='critical'] .ar-finding__icon {
+  color: #b42318;
+}
+
+.ar-finding__heading {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--anixi-text);
+}
+
+.ar-finding__detail {
+  margin: 0.1rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--anixi-text-secondary);
+}
+
+/* Breakdown table */
+.ar-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--anixi-border);
+  border-radius: var(--anixi-radius-sm);
+}
+
+.ar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.ar-table th,
+.ar-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--anixi-border);
+}
+
+.ar-table th {
+  font-weight: 600;
+  color: var(--anixi-text-secondary);
+  background: var(--anixi-surface);
+}
+
+.ar-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ar-table td {
+  color: var(--anixi-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Caveats */
+.ar-limits {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--anixi-radius-sm);
+  background: #fdf7ec;
+  border: 1px solid #f3e1bf;
+}
+
+.ar-limits__icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  color: #c27c12;
+}
+
+.ar-limits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #6d4a12;
+}
+
+/* Next step */
+.ar-next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--anixi-radius-sm);
+  border: 1px solid var(--anixi-border-strong);
+  background: #fbfcfa;
+}
+
+.ar-next__question {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--anixi-text);
+}
+
+.ar-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ar-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  color: var(--anixi-text);
+  cursor: pointer;
+}
+
+.ar-choice:hover {
+  background: var(--anixi-surface);
+}
+
+.ar-choice--on {
+  border-color: var(--anixi-border-strong);
+  background: #fff;
+}
+
+.ar-choice input {
+  accent-color: var(--anixi-green);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+.ar-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.ar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ar-next__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #8a978f;
+}
+
+/* What Ayah checked */
+.ar-checks {
+  border-top: 1px solid var(--anixi-border);
+  padding-top: 0.6rem;
+}
+
+.ar-checks__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.8125rem;
+  color: var(--anixi-text-secondary);
+  cursor: pointer;
+}
+
+.ar-checks__toggle:hover {
+  color: var(--anixi-text);
+}
+
+.ar-checks__chevron {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: transform 150ms ease;
+}
+
+.ar-checks__chevron--open {
+  transform: rotate(180deg);
+}
+
+.ar-checks__list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--anixi-text-secondary);
+}
+
+.ar-checks__list li[data-status='failed'] {
+  color: #a12a2a;
+}
+
+.ar-checks__list li[data-status='skipped'] {
+  color: #8a978f;
+}
