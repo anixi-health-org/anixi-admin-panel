@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { AyahCard, DjangoApiService } from '../../services/django-api.service';
+import { AyahResponse, cleanAyahText } from './ayah-response/ayah-response.model';
 
 type Preview = {
   previewId: string;
@@ -17,6 +18,8 @@ type ChatMessage = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  /** Ayah's structured answer; when present it replaces the streamed text. */
+  response?: AyahResponse | null;
 };
 
 const FILL_LABELS: Record<string, string> = {
@@ -166,8 +169,8 @@ export class AyahOpsComponent implements OnInit {
     return `ayah-chat-${this.chatSeq}`;
   }
 
-  private pushChat(role: ChatMessage['role'], content: string): void {
-    this.chatMessages = [...this.chatMessages, { id: this.nextChatId(), role, content }];
+  private pushChat(role: ChatMessage['role'], content: string, response: AyahResponse | null = null): void {
+    this.chatMessages = [...this.chatMessages, { id: this.nextChatId(), role, content, response }];
   }
 
   label(key: string): string {
@@ -259,14 +262,15 @@ export class AyahOpsComponent implements OnInit {
       ? ` Preview ${this.preview.previewId} status ${this.preview.status} for ${this.preview.patient?.displayName ?? 'no patient'}. Missing: ${this.preview.fills.join(', ') || 'none'}.`
       : '';
     try {
-      this.reply = await this.api.streamCompanion(`${message}${previewNote}`, 'ops-admin', {
+      const { text, response } = await this.api.streamCompanion(`${message}${previewNote}`, 'ops-admin', {
         threadId: this.threadId,
         context: {
           clientSurface: 'admin-ayah',
           pageContext: { route: '/ayah', screen: 'Ayah (ops console)', ids: {} },
         },
       });
-      this.pushChat('assistant', this.reply || 'I could not answer that just now. Try again.');
+      this.reply = cleanAyahText(text);
+      this.pushChat('assistant', this.reply || (response ? '' : 'I could not answer that just now. Try again.'), response);
       void this.loadCards();
     } catch (err) {
       const errText = err instanceof Error ? err.message : 'Ayah is unavailable right now.';
@@ -284,6 +288,13 @@ export class AyahOpsComponent implements OnInit {
     } catch {
       this.cards = [];
     }
+  }
+
+  /** An option on Ayah's card: sent back to her as the admin's next message. */
+  chooseOption(prompt: string): void {
+    if (this.ayahBusy) return;
+    this.note = prompt;
+    void this.ask();
   }
 
   askQuick(prompt: string): void {

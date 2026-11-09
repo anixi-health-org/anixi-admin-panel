@@ -79,13 +79,25 @@
   <main class="ayah-main">
     <div class="ayah-thread" aria-live="polite">
       @for (msg of chatMessages; track msg.id) {
-        <article class="ayah-bubble" [class.ayah-bubble--user]="msg.role === 'user'">
+        <article
+          class="ayah-bubble"
+          [class.ayah-bubble--user]="msg.role === 'user'"
+          [class.ayah-bubble--structured]="!!msg.response"
+        >
           @if (msg.role === 'assistant') {
             <img src="/ayah.png" alt="" class="ayah-bubble__avatar" width="28" height="28" />
           }
           <div class="ayah-bubble__body">
             <p class="ayah-bubble__meta">{{ msg.role === 'user' ? 'You' : 'Ayah' }}</p>
-            <div class="ayah-bubble__text">{{ msg.content }}</div>
+            @if (msg.response) {
+              <app-ayah-response
+                [response]="msg.response"
+                [disabled]="ayahBusy"
+                (choose)="chooseOption($event)"
+              ></app-ayah-response>
+            } @else {
+              <div class="ayah-bubble__text">{{ msg.content }}</div>
+            }
           </div>
         </article>
       }

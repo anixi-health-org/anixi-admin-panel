@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AyahResponse, readAyahResponse } from '../pages/ayah-ops/ayah-response/ayah-response.model';
 import { environment } from '../../environments/environment';
 import {
   SponsorApplication,
@@ -1141,7 +1142,7 @@ export class DjangoApiService {
     message: string,
     agentId: string,
     options: { threadId?: string; context?: Record<string, unknown> } = {},
-  ): Promise<string> {
+  ): Promise<{ text: string; response: AyahResponse | null }> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'X-Client': 'admin-panel',
@@ -1159,6 +1160,7 @@ export class DjangoApiService {
     const decoder = new TextDecoder();
     let buffer = '';
     let text = '';
+    let response: AyahResponse | null = null;
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -1182,6 +1184,11 @@ export class DjangoApiService {
         } catch {
           continue; // Not an event; never show raw stream data as Ayah's words.
         }
+        // Ayah's structured answer, validated by Django from her present-response tool.
+        if (event.type === 'ayah-response') {
+          response = readAyahResponse(event) ?? response;
+          continue;
+        }
         // Mastra streams words as {type: 'text-delta', payload: {text}}; older servers sent {delta} or {text}.
         if (event.type === 'text-delta' || event.type === 'delta' || event.type === undefined) {
           text += event.payload?.text || event.payload?.delta || event.delta || event.text || '';
@@ -1190,7 +1197,7 @@ export class DjangoApiService {
         }
       }
     }
-    return text;
+    return { text, response };
   }
 }
 

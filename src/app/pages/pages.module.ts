@@ -9,7 +9,7 @@ import { DoctorVerificationComponent } from './doctor-verification/doctor-verifi
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import {NzIconModule} from 'ng-zorro-antd/icon';
-import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, Receipt, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
+import {Activity, BarChart3, Bell, Building2, Calendar, ChartColumn, CheckCircle, ChevronDown, ClipboardList, Clock, Download, ExternalLink, Eye, FilePen, FileText, Handshake, Heart, Info, LayoutDashboard, LogOut, LucideAngularModule, MessageSquare, Paperclip, Receipt, ScrollText, Search, SendHorizontal, Shield, ShieldCheck, ShoppingBag, Sparkles, Stethoscope, Store, TriangleAlert, Upload, Users, UserX, X} from 'lucide-angular';
 import {NzAvatarModule} from 'ng-zorro-antd/avatar';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ApplicationDetailsComponent } from './application-details/application-details.component'
@@ -17,6 +17,7 @@ import { NzButtonComponent } from "ng-zorro-antd/button";
 import { CardComponent } from '../components/card/card.component';
 import { NgxEchartsDirective } from "ngx-echarts";
 import { ContentComponent } from './content/content.component';
+import { AyahResponseComponent } from './ayah-ops/ayah-response/ayah-response.component';
 import { ContentEditorComponent } from './content-editor/content-editor.component';
 import { CommunityReportsComponent } from './community-reports/community-reports.component';
 import {NzDropdownModule} from 'ng-zorro-antd/dropdown';
@@ -74,6 +75,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     CorporatesInsurancesComponent,
     PatientImportComponent,
     AyahOpsComponent,
+    AyahResponseComponent,
     AnalyticsComponent,
     AuditLogComponent,
     TeamAccessComponent,
@@ -103,7 +105,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
       ShieldCheck, Sparkles, Download, ExternalLink, Search, Calendar,
       ClipboardList, CheckCircle, FilePen, Clock, ChartColumn, BarChart3,
       ScrollText, Shield, Building2, Store, Upload, ShoppingBag, Heart,
-      Paperclip, SendHorizontal, Receipt, X, Handshake
+      Paperclip, SendHorizontal, Receipt, X, Handshake, Info
     }),
     NzButtonComponent,
     NgxEchartsDirective,
