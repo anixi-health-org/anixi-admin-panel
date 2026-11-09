@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './login/login.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { DoctorVerificationComponent } from './doctor-verification/doctor-verification.component';
 import { AdminPanelComponent } from './admin-panel/admin-panel.component';
@@ -31,6 +32,11 @@ const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent,
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'reset/:code',
+    component: ResetPasswordComponent,
     canActivate: [guestGuard],
   },
   {

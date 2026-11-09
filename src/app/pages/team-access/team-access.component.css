@@ -25,6 +25,12 @@
   }
 }
 
+.team-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .team-role-select {
   min-height: 2.35rem;
   padding-top: 0.35rem;
