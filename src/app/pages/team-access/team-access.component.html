@@ -103,7 +103,15 @@
                   </span>
                 </td>
                 @if (canManageTeam) {
-                  <td>
+                  <td class="team-access-actions">
+                    <button
+                      type="button"
+                      class="ops-btn ops-btn--secondary"
+                      [disabled]="isSaving"
+                      (click)="resendInvite(member)"
+                    >
+                      Resend invite
+                    </button>
                     <button type="button" class="ops-btn ops-btn--secondary" (click)="toggleActive(member)">
                       {{ member.active ? 'Deactivate' : 'Reactivate' }}
                     </button>

@@ -155,6 +155,27 @@ export class TeamAccessComponent implements OnInit {
     }
   }
 
+  async resendInvite(member: AdminTeamMember): Promise<void> {
+    if (!this.canManageTeam) return;
+    this.isSaving = true;
+    try {
+      await this.firestoreService.patchAdminTeamMember(member.id, { resendSetup: true }).toPromise();
+      this.notification.success(
+        'Invite resent',
+        `${member.email} will receive a new admin console setup email.`,
+        SUCCESS_NOTIFICATION_BOX_POSITION,
+      );
+    } catch (error) {
+      this.notification.error(
+        'Resend failed',
+        error instanceof Error ? error.message : 'Try again later.',
+        ERROR_NOTIFICATION_BOX_POSITION,
+      );
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
   async toggleActive(member: AdminTeamMember): Promise<void> {
     if (!this.canManageTeam) return;
     const next = !member.active;

@@ -323,6 +323,26 @@ export class DjangoApiService {
     );
   }
 
+  /** Works for self-service reset and first-time ops invites (no session required). */
+  async confirmPasswordReset(oobCode: string, newPassword: string): Promise<void> {
+    if (!this.enabled) {
+      throw new Error('API URL is not configured.');
+    }
+    const res = await fetch(`${environment.apiUrl}/api/v1/auth/password-reset/confirm/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Client': 'admin-panel' },
+      body: JSON.stringify({ oob_code: oobCode, new_password: newPassword }),
+    });
+    const json = (await res.json()) as Envelope<{ changed?: boolean }>;
+    if (!res.ok || !json.success) {
+      const message =
+        typeof json.error === 'string'
+          ? json.error
+          : 'Invalid or expired invite link. Ask your team admin to resend the invite.';
+      throw new Error(message);
+    }
+  }
+
   getMe() {
     return this.request<Record<string, unknown>>('/api/v1/auth/me/');
   }
