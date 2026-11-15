@@ -20,8 +20,35 @@
 }
 
 @media (min-width: 1024px) {
+  /* The page itself stays still under the header: the rail and the composer keep their place
+     and only the conversation scrolls. */
+  :host {
+    height: calc(100dvh - 4rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .ayah-workspace {
     flex-direction: row;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .ayah-main {
+    height: 100%;
+  }
+
+  .ayah-thread {
+    overscroll-behavior: contain;
+  }
+}
+
+/* Narrow screens stack the rail above the chat and scroll as one page; keep the composer reachable. */
+@media (max-width: 1023px) {
+  .ayah-composer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
   }
 }
 
@@ -42,7 +69,8 @@
 @media (min-width: 1024px) {
   .ayah-rail {
     width: 340px;
-    max-height: calc(100dvh - 4rem);
+    height: 100%;
+    max-height: none;
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid #e1e7ef;

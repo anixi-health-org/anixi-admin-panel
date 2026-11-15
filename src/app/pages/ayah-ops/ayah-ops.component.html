@@ -77,7 +77,7 @@
   </aside>
 
   <main class="ayah-main">
-    <div class="ayah-thread" aria-live="polite">
+    <div class="ayah-thread" #thread aria-live="polite">
       @for (msg of chatMessages; track msg.id) {
         <article
           class="ayah-bubble"
