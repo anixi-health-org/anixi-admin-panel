@@ -37,6 +37,17 @@
   color: var(--anixi-text);
 }
 
+.ar-approval-hint {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .ar-status {
   flex-shrink: 0;
   padding: 0.2rem 0.6rem;

@@ -21,6 +21,8 @@ export class AyahResponseComponent {
   @Input({ required: true }) response!: AyahResponse;
   /** True while Ayah is answering, so a second choice cannot be sent. */
   @Input() disabled = false;
+  /** When a draft card is waiting below, remind admins that chat cannot approve it. */
+  @Input() showApprovalHint = false;
   /** The chosen option's prompt, sent back to Ayah as the admin's next message. */
   @Output() choose = new EventEmitter<string>();
 
