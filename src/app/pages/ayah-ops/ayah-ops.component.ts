@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { AyahCard, DjangoApiService } from '../../services/django-api.service';
 import { AyahResponse, cleanAyahText } from './ayah-response/ayah-response.model';
 
@@ -47,7 +47,10 @@ const FILL_LABELS: Record<string, string> = {
   templateUrl: './ayah-ops.component.html',
   styleUrl: './ayah-ops.component.css',
 })
-export class AyahOpsComponent implements OnInit {
+export class AyahOpsComponent implements OnInit, AfterViewChecked {
+  @ViewChild('thread') private thread?: ElementRef<HTMLElement>;
+  /** Set when something new lands in the chat, so the view follows it to the bottom. */
+  private scrollPending = false;
   practices: Practice[] = [];
   file: File | null = null;
   preview: Preview | null = null;
@@ -171,6 +174,14 @@ export class AyahOpsComponent implements OnInit {
 
   private pushChat(role: ChatMessage['role'], content: string, response: AyahResponse | null = null): void {
     this.chatMessages = [...this.chatMessages, { id: this.nextChatId(), role, content, response }];
+    this.scrollPending = true;
+  }
+
+  ngAfterViewChecked(): void {
+    if (!this.scrollPending || !this.thread) return;
+    this.scrollPending = false;
+    const el = this.thread.nativeElement;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }
 
   label(key: string): string {
@@ -257,6 +268,7 @@ export class AyahOpsComponent implements OnInit {
     this.pushChat('user', message);
     this.note = '';
     this.ayahBusy = true;
+    this.scrollPending = true;
     this.reply = '';
     const previewNote = this.preview
       ? ` Preview ${this.preview.previewId} status ${this.preview.status} for ${this.preview.patient?.displayName ?? 'no patient'}. Missing: ${this.preview.fills.join(', ') || 'none'}.`
@@ -285,6 +297,7 @@ export class AyahOpsComponent implements OnInit {
   async loadCards(): Promise<void> {
     try {
       this.cards = await this.api.listAyahCards();
+      if (this.cards.length) this.scrollPending = true;
     } catch {
       this.cards = [];
     }
