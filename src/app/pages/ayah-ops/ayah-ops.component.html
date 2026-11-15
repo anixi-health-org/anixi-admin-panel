@@ -93,6 +93,7 @@
               <app-ayah-response
                 [response]="msg.response"
                 [disabled]="ayahBusy"
+                [showApprovalHint]="msg.response.status === 'needs_confirmation' && cards.length > 0"
                 (choose)="chooseOption($event)"
               ></app-ayah-response>
             } @else {
@@ -132,38 +133,6 @@
         </article>
       }
 
-      @if (cards.length || cardNotice) {
-        <section class="ayah-cards" aria-label="Waiting for your approval">
-          @if (cardNotice) {
-            <p class="ayah-cards__notice" [class.ayah-cards__notice--error]="cardNoticeError">{{ cardNotice }}</p>
-          }
-          @for (card of cards; track card.id) {
-            <article class="ayah-card">
-              <p class="ayah-card__eyebrow">Waiting for your approval</p>
-              <p class="ayah-card__summary">{{ card.summary }}</p>
-              <div class="ayah-card__actions">
-                <button
-                  type="button"
-                  class="ops-btn ops-btn--primary"
-                  [disabled]="cardBusy[card.id]"
-                  (click)="resolveCard(card, 'approved')"
-                >
-                  {{ card.payload?.copy?.action || 'Approve' }}
-                </button>
-                <button
-                  type="button"
-                  class="ops-btn ops-btn--secondary"
-                  [disabled]="cardBusy[card.id]"
-                  (click)="resolveCard(card, 'rejected')"
-                >
-                  Reject
-                </button>
-              </div>
-            </article>
-          }
-        </section>
-      }
-
       @if (ayahBusy) {
         <article class="ayah-bubble">
           <img src="/ayah.png" alt="" class="ayah-bubble__avatar" width="28" height="28" />
@@ -174,6 +143,39 @@
         </article>
       }
     </div>
+
+    @if (cards.length || cardNotice) {
+      <section class="ayah-approval-dock" aria-label="Waiting for your approval">
+        <p class="ayah-approval-dock__title">Action required — approve to send</p>
+        @if (cardNotice) {
+          <p class="ayah-cards__notice" [class.ayah-cards__notice--error]="cardNoticeError">{{ cardNotice }}</p>
+        }
+        @for (card of cards; track card.id) {
+          <article class="ayah-card">
+            <p class="ayah-card__eyebrow">Draft waiting</p>
+            <p class="ayah-card__summary">{{ card.summary }}</p>
+            <div class="ayah-card__actions">
+              <button
+                type="button"
+                class="ops-btn ops-btn--primary"
+                [disabled]="cardBusy[card.id]"
+                (click)="resolveCard(card, 'approved')"
+              >
+                {{ card.payload?.copy?.action || 'Approve & send' }}
+              </button>
+              <button
+                type="button"
+                class="ops-btn ops-btn--secondary"
+                [disabled]="cardBusy[card.id]"
+                (click)="resolveCard(card, 'rejected')"
+              >
+                Reject draft
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+    }
 
     <footer class="ayah-composer">
       <div

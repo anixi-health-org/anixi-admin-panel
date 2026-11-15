@@ -8,6 +8,13 @@
     <p class="ar-lead">{{ response.lead }}</p>
   }
 
+  @if (showApprovalHint && response.status === 'needs_confirmation') {
+    <p class="ar-approval-hint">
+      Use <strong>Approve</strong> in the action bar below the chat to send this. Chat messages and the options here
+      only update the draft — they do not launch the campaign.
+    </p>
+  }
+
   @if (response.metrics.length) {
     <div class="ar-metrics">
       @for (metric of response.metrics; track metric.label) {
