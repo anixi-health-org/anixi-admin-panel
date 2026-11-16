@@ -513,6 +513,7 @@
   display: grid;
   gap: 0.85rem;
   margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 }
 
 .users-detail__grid dt {

@@ -18,6 +18,8 @@ export type PlatformUser = Record<string, unknown> & {
   primaryPracticeId?: string | null;
   managedClinicName?: string | null;
   accountStatus?: string | null;
+  isActivatedPatient?: boolean | null;
+  isActive?: boolean | null;
   verificationStatus?: string | null;
   photoUrl?: string | null;
   photoURL?: string | null;
@@ -146,6 +148,17 @@ export function formatAccountStatusLabel(status?: string | null): string {
   if (raw === 'pending') return 'Pending review';
   if (raw === 'rejected') return 'Rejected';
   return 'Active';
+}
+
+/** Warriors listed in the directory have completed app sign-in credentials. */
+export function formatWarriorCredentialsStatus(user: PlatformUser): string {
+  if (user.isActivatedPatient === true) return 'Signed in (app password set)';
+  if (user.isActivatedPatient === false) return 'No app password yet';
+  return '—';
+}
+
+export function isPatientUser(user: PlatformUser): boolean {
+  return getUserRole(user) === 'patient';
 }
 
 export function enrichUserWithDoctorProfile(

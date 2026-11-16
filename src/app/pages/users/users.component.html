@@ -255,7 +255,7 @@
 
   <nz-modal
     [nzVisible]="detailModalVisible"
-    [nzTitle]="selectedUser ? displayName(selectedUser) : 'Account details'"
+    [nzTitle]="selectedUser ? detailModalTitle(selectedUser) : 'Account details'"
     [nzWidth]="760"
     [nzFooter]="null"
     [nzCentered]="true"
@@ -319,10 +319,21 @@
               <dt>Account created</dt>
               <dd>{{ created(selectedUser) }}</dd>
             </div>
-            <div>
-              <dt>Account status</dt>
-              <dd>{{ accountStatus(selectedUser) }}</dd>
-            </div>
+            @if (isPatient(selectedUser)) {
+              <div>
+                <dt>App sign-in</dt>
+                <dd>{{ warriorCredentials(selectedUser) }}</dd>
+              </div>
+              <div>
+                <dt>Ops access</dt>
+                <dd>{{ accountStatus(selectedUser) }}</dd>
+              </div>
+            } @else {
+              <div>
+                <dt>Account status</dt>
+                <dd>{{ accountStatus(selectedUser) }}</dd>
+              </div>
+            }
             @if (isClinicAdmin(selectedUser)) {
               <div>
                 <dt>Managed clinic</dt>
@@ -390,13 +401,20 @@
           </div>
 
           <p class="users-detail__note">
-            @if (isMarketplacePartner(selectedUser)) {
+            @if (isPatient(selectedUser)) {
+              Warriors in this directory have app credentials. Clinic roster rows that still show
+              “pending activation” usually need a roster link refresh — open
+              <strong>CRM → Pending activations</strong> to confirm none remain for this Warrior ID.
+            } @else if (isMarketplacePartner(selectedUser)) {
               Marketplace partners run pharmacy or wellness listings on the patient market.
               Review applications and published listings under Marketplace partners.
-            } @else {
+            } @else if (isClinicAdmin(selectedUser)) {
               Clinic admins manage a clinic establishment and its doctors or patients. They are not
-              practicing clinicians. Use Doctor Verification for credential review of doctors, and
-              Establishments to see registered clinics.
+              practicing clinicians. Use Establishments for the clinic profile.
+            } @else if (isDoctor(selectedUser)) {
+              Use <strong>Doctor verification</strong> for credential review and practice linkage.
+            } @else {
+              Suspensions and holds apply to product access, not clinical records.
             }
           </p>
         </div>

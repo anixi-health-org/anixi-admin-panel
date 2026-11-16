@@ -9,21 +9,23 @@
   backdrop-filter: blur(24px) saturate(140%);
   border: none;
   position: fixed;
+  left: 0;
+  top: 0;
   height: 100dvh;
   z-index: 2;
   overflow: hidden;
-  box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.1),
-    8px 0 32px -16px rgb(28 38 33 / 0.28);
+  box-shadow: 8px 0 32px -16px rgb(28 38 33 / 0.28);
 }
 
 .admin-sider ::ng-deep .ant-layout-sider-children {
-  background: transparent;
+  background: var(--glass-dark-bg);
   overflow: hidden;
 }
 
 /* ng-zorro leaves a white collapse trigger at the sider foot when nzCollapsible is true. */
-.admin-sider ::ng-deep .ant-layout-sider-trigger {
+.admin-sider ::ng-deep .ant-layout-sider-trigger,
+.admin-sider ::ng-deep .ant-layout-sider-zero-width-trigger,
+.admin-sider ::ng-deep .ant-layout-sider-zero-width-trigger-left {
   display: none !important;
 }
 
@@ -33,6 +35,21 @@
   height: 100%;
   padding: 1rem 0.65rem 1rem;
   overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-width: thin;
+}
+
+.sider-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sider-inner::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sider-inner::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .sider-inner--collapsed {
