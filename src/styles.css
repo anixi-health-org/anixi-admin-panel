@@ -1003,6 +1003,15 @@ body.content-modal-open {
   padding: 0;
 }
 
+.users-detail__grid--two-col {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+/* Admin shell: kill ng-zorro's default white sider chrome */
+.admin-layout .admin-sider.ant-layout-sider {
+  background: var(--glass-dark-bg) !important;
+}
+
 /* Admin tenant / partner detail blocks (clinics, sponsors, etc.) */
 .admin-entity-detail {
   display: grid;

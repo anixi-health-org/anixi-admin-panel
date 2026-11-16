@@ -25,8 +25,10 @@ import { AuthService } from '../../services/auth.service';
 import { FirestoreService } from '../../services/firestore.service';
 import {
   formatAccountStatusLabel,
+  formatWarriorCredentialsStatus,
   formatUserRoleLabel,
   formatUserTimestamp,
+  isPatientUser,
   getUserDisplayName,
   getUserEmail,
   getUserPhone,
@@ -308,6 +310,21 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   accountStatus(user: PlatformUser): string {
     return formatAccountStatusLabel(user.accountStatus || user.verificationStatus);
+  }
+
+  warriorCredentials(user: PlatformUser): string {
+    return formatWarriorCredentialsStatus(user);
+  }
+
+  isPatient(user: PlatformUser): boolean {
+    return isPatientUser(user);
+  }
+
+  detailModalTitle(user: PlatformUser): string {
+    if (isPatientUser(user)) return 'Warrior account';
+    if (getUserRole(user) === 'doctor') return 'Doctor account';
+    if (getUserRole(user) === 'clinic_admin') return 'Clinic admin account';
+    return 'Account details';
   }
 
   managedClinic(user: PlatformUser): string {
