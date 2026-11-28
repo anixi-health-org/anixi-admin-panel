@@ -49,3 +49,6 @@ Thumbs.db
 .vercel
 *.log
 src/environments/environment.local.ts
+
+# Graphify local knowledge graph
+graphify-out/
