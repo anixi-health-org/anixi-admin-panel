@@ -1,0 +1,60 @@
+.plans-page {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.plans-section {
+  margin-bottom: 1.25rem;
+}
+
+.plans-scroll {
+  overflow-x: auto;
+}
+
+.plans-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.plans-table th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--anixi-green-muted, #5b6b66);
+  white-space: nowrap;
+}
+
+.plans-table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  vertical-align: top;
+}
+
+.plans-num {
+  width: 7rem;
+}
+
+.plans-code {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.plans-muted {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.plans-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.plans-search .ops-input {
+  min-width: 16rem;
+}

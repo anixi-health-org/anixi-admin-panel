@@ -63,6 +63,12 @@ const navGroups: NavGroup[] = [
         path: '/premium',
         permissions: ['manageUsers'],
       },
+      {
+        name: 'Plans and billing',
+        icon: 'receipt',
+        path: '/plans-billing',
+        permissions: ['manageUsers'],
+      },
       { name: 'Ayah', icon: 'sparkles', path: '/ayah', permissions: ['manageUsers'] },
     ],
   },

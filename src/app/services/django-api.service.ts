@@ -11,7 +11,19 @@ import {
   SponsorProgrammeRow,
 } from '../models/sponsor';
 import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
-import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
+import {
+  EmployerClinicLink,
+  PlanCatalog,
+  PracticeBillingRequestRow,
+  PracticeBillingStatus,
+  PracticeCommercialOverview,
+  PracticeCommercialRow,
+  PremiumPlan,
+  PremiumPlanUpdate,
+  PremiumSubscriber,
+  PremiumSummary,
+  SubscriptionPlanRow,
+} from '../models/premium';
 import {
   CommunityReport,
   CommunityReportAction,
@@ -837,6 +849,43 @@ export class DjangoApiService {
       method: 'PATCH',
       body: JSON.stringify(patch),
     });
+  }
+
+  listPlans() {
+    return this.request<PlanCatalog>('/api/v1/subscriptions/admin/plans/');
+  }
+
+  updatePlan(code: string, patch: Record<string, unknown>) {
+    return this.request<SubscriptionPlanRow>(`/api/v1/subscriptions/admin/plans/${encodeURIComponent(code)}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  getPracticeCommercial(q = '') {
+    const suffix = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : '';
+    return this.request<PracticeCommercialOverview>(`/api/v1/subscriptions/admin/practices/${suffix}`);
+  }
+
+  updatePracticeCommercial(
+    practiceId: string,
+    patch: { planCode?: string; clinicianSeats?: number; giftSeats?: number; grandfathered?: boolean },
+  ) {
+    return this.request<PracticeCommercialRow>(`/api/v1/subscriptions/admin/practices/${practiceId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  updatePracticeBillingRequest(requestId: string, status: PracticeBillingStatus) {
+    return this.request<PracticeBillingRequestRow>(`/api/v1/subscriptions/admin/billing-requests/${requestId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  listEmployerClinicLinks() {
+    return this.request<EmployerClinicLink[]>('/api/v1/occupational/admin/site-links/');
   }
 
   listPremiumSubscribers(params: { status?: string; q?: string; page?: number; pageSize?: number }) {

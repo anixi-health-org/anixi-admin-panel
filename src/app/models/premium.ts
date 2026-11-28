@@ -63,3 +63,59 @@ export interface PremiumSubscriber {
   createdAt: string | null;
   lastPaymentAt: string | null;
 }
+
+/** Any Warrior or practice plan, as the ops console edits it. */
+export interface SubscriptionPlanRow extends PremiumPlan {
+  audience: 'patient' | 'practice';
+  rank: number;
+  plusStorageBytes: number | null;
+}
+
+export interface PlanCatalog {
+  plans: SubscriptionPlanRow[];
+  features: { key: PremiumFeatureKey; label: string }[];
+}
+
+export interface PracticeCommercialRow {
+  practiceId: string;
+  practiceName: string;
+  orgType: string;
+  planCode: string | null;
+  planName: string | null;
+  clinicianSeats: number;
+  giftSeats: number;
+  giftSeatsUsed: number;
+  grandfathered: boolean;
+}
+
+export type PracticeBillingStatus = 'pending_invoice' | 'invoiced' | 'paid' | 'cancelled';
+
+export interface PracticeBillingRequestRow {
+  id: string;
+  practiceId: string;
+  practiceName: string;
+  planCode: string;
+  planName: string;
+  interval: string;
+  amountCents: number;
+  status: PracticeBillingStatus;
+  note: string;
+  createdAt: string | null;
+}
+
+export interface PracticeCommercialOverview {
+  practices: PracticeCommercialRow[];
+  billingRequests: PracticeBillingRequestRow[];
+  practicePlans: { code: string; name: string; rank: number }[];
+}
+
+export interface EmployerClinicLink {
+  id: string;
+  practiceId: string;
+  practiceName: string;
+  organizationName: string;
+  name: string;
+  active: boolean;
+  linkStatus: 'pending' | 'accepted' | 'declined';
+  decidedAt: string | null;
+}

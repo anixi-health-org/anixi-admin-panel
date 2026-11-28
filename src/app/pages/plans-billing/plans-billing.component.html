@@ -1,0 +1,254 @@
+<div class="ops-page plans-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Platform</p>
+      <h1 class="ops-page-header__title">Plans and billing</h1>
+      <p class="ops-page-header__subtitle">
+        Plus and practice prices, which practice is on which plan, Plus gift seats, and invoices practices asked
+        for. Practices cannot change their own plan.
+      </p>
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="ops-flash ops-flash--error" role="alert">{{ error }}</p>
+  }
+  @if (flash) {
+    <p class="ops-flash ops-flash--ok" role="status">{{ flash }}</p>
+  }
+  @if (!canManage) {
+    <p class="ops-note ops-note--info">You can view this page. Changes need the Manage users permission.</p>
+  }
+
+  @if (loading) {
+    <p class="plans-muted">Loading…</p>
+  } @else {
+    <section class="ops-panel plans-section">
+      <div class="ops-panel__header">
+        <div>
+          <p class="ops-section-label">Catalog</p>
+          <h2 class="ops-panel__title">Plan prices</h2>
+        </div>
+      </div>
+      <div class="ops-panel__body plans-scroll">
+        <p class="plans-muted">
+          Premium features are edited on the Anixi Premium page. A paid plan needs a price before it can go on sale.
+        </p>
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>For</th>
+              <th>Monthly (R)</th>
+              <th>Yearly (R)</th>
+              <th>Plus storage (GB)</th>
+              <th>On sale</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of plans; track plan.code) {
+              <tr>
+                <td>
+                  <strong>{{ plan.name }}</strong>
+                  <span class="plans-code">{{ plan.code }}</span>
+                </td>
+                <td>{{ audienceLabel(plan) }}</td>
+                <td>
+                  <input class="ops-input plans-num" inputmode="decimal" [attr.aria-label]="plan.name + ' monthly price'"
+                    [(ngModel)]="planDrafts[plan.code].monthlyRands" [disabled]="!canManage" />
+                  @if (priceError(planDrafts[plan.code].monthlyRands); as msg) {
+                    <span class="ops-field__error">{{ msg }}</span>
+                  }
+                </td>
+                <td>
+                  <input class="ops-input plans-num" inputmode="decimal" [attr.aria-label]="plan.name + ' yearly price'"
+                    [(ngModel)]="planDrafts[plan.code].yearlyRands" [disabled]="!canManage" />
+                  @if (priceError(planDrafts[plan.code].yearlyRands); as msg) {
+                    <span class="ops-field__error">{{ msg }}</span>
+                  }
+                </td>
+                <td>
+                  @if (plan.audience === 'patient' && plan.rank === 2) {
+                    <input class="ops-input plans-num" inputmode="decimal" aria-label="Plus storage in GB"
+                      [(ngModel)]="planDrafts[plan.code].storageGb" [disabled]="!canManage" />
+                  } @else {
+                    <span class="plans-muted">-</span>
+                  }
+                </td>
+                <td>
+                  <input type="checkbox" [attr.aria-label]="plan.name + ' on sale'"
+                    [(ngModel)]="planDrafts[plan.code].isActive" [disabled]="!canManage" />
+                </td>
+                <td>
+                  <button type="button" class="ops-btn ops-btn--primary" (click)="savePlan(plan)"
+                    [disabled]="!canManage || planHasError(plan.code) || saving === 'plan:' + plan.code">
+                    Save
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ops-panel plans-section">
+      <div class="ops-panel__header">
+        <div>
+          <p class="ops-section-label">Practices</p>
+          <h2 class="ops-panel__title">Practice plans and Plus gift seats</h2>
+        </div>
+      </div>
+      <div class="ops-panel__body plans-scroll">
+        <form class="plans-search" (ngSubmit)="search()">
+          <input class="ops-input" name="q" placeholder="Search practices by name" aria-label="Search practices by name"
+            [(ngModel)]="query" />
+          <button type="submit" class="ops-btn ops-btn--secondary">Search</button>
+        </form>
+        <p class="plans-muted">
+          Grandfathered practices keep every clinic feature unlocked. Gift seats are how many Warriors a Clinic-tier
+          practice may give Plus to.
+        </p>
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>Practice</th>
+              <th>Plan</th>
+              <th>Clinician seats</th>
+              <th>Gift seats (used)</th>
+              <th>Grandfathered</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of practices; track row.practiceId) {
+              <tr>
+                <td>{{ row.practiceName }} <span class="plans-code">{{ row.orgType }}</span></td>
+                <td>
+                  <select class="ops-select" [attr.aria-label]="row.practiceName + ' plan'"
+                    [(ngModel)]="practiceDrafts[row.practiceId].planCode" [disabled]="!canManage">
+                    <option value="">No plan</option>
+                    @for (p of practicePlans; track p.code) {
+                      <option [value]="p.code">{{ p.name }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input type="number" min="1" class="ops-input plans-num" aria-label="Clinician seats"
+                    [(ngModel)]="practiceDrafts[row.practiceId].clinicianSeats" [disabled]="!canManage" />
+                </td>
+                <td>
+                  <input type="number" min="0" class="ops-input plans-num" aria-label="Gift seats"
+                    [(ngModel)]="practiceDrafts[row.practiceId].giftSeats" [disabled]="!canManage" />
+                  <span class="plans-muted">({{ row.giftSeatsUsed }})</span>
+                </td>
+                <td>
+                  <input type="checkbox" aria-label="Grandfathered"
+                    [(ngModel)]="practiceDrafts[row.practiceId].grandfathered" [disabled]="!canManage" />
+                </td>
+                <td>
+                  <button type="button" class="ops-btn ops-btn--primary" (click)="savePractice(row)"
+                    [disabled]="!canManage || saving === 'practice:' + row.practiceId">
+                    Save
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="plans-muted">No practices match.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ops-panel plans-section">
+      <div class="ops-panel__header">
+        <div>
+          <p class="ops-section-label">Invoices</p>
+          <h2 class="ops-panel__title">Practice billing requests</h2>
+        </div>
+      </div>
+      <div class="ops-panel__body plans-scroll">
+        <p class="plans-muted">
+          Card billing for practices is off. Invoice by EFT, then set the plan above once paid.
+        </p>
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>Practice</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Asked on</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (bill of billing; track bill.id) {
+              <tr>
+                <td>{{ bill.practiceName || bill.practiceId }}</td>
+                <td>{{ bill.planName }} <span class="plans-code">{{ bill.interval }}</span></td>
+                <td>{{ rands(bill.amountCents) }}</td>
+                <td>{{ bill.createdAt ? (bill.createdAt | date: 'd MMM yyyy') : '' }}</td>
+                <td>
+                  <select class="ops-select" [attr.aria-label]="'Status for ' + bill.practiceName"
+                    [ngModel]="bill.status" (ngModelChange)="setBillingStatus(bill, $event)"
+                    [disabled]="!canManage || saving === 'bill:' + bill.id">
+                    @for (s of billingStatuses; track s.value) {
+                      <option [value]="s.value">{{ s.label }}</option>
+                    }
+                  </select>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="plans-muted">No practice has asked for a plan yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ops-panel plans-section">
+      <div class="ops-panel__header">
+        <div>
+          <p class="ops-section-label">Occupational health</p>
+          <h2 class="ops-panel__title">Employer and clinic links</h2>
+        </div>
+      </div>
+      <div class="ops-panel__body plans-scroll">
+        <p class="plans-muted">
+          An employer asks; the clinic owner accepts in the doctor portal. The clinic sees no employee until then.
+        </p>
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>Employer</th>
+              <th>Clinic</th>
+              <th>Site</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (link of links; track link.id) {
+              <tr>
+                <td>{{ link.organizationName }}</td>
+                <td>{{ link.practiceName }}</td>
+                <td>{{ link.name }}</td>
+                <td>
+                  <span class="ops-badge"
+                    [class.ops-badge--green]="link.linkStatus === 'accepted'"
+                    [class.ops-badge--pending]="link.linkStatus === 'pending'"
+                    [class.ops-badge--rejected]="link.linkStatus === 'declined'">
+                    {{ linkLabel(link.linkStatus) }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="plans-muted">No employer has linked a clinic yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
