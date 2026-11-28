@@ -60,6 +60,14 @@ type Envelope<T> = {
   metadata?: Record<string, unknown> | null;
 };
 
+export type SignedIn = {
+  tokens: { access: string; refresh: string };
+  user: Record<string, unknown>;
+  mfaSetupRequired?: boolean;
+};
+export type LoginResult = SignedIn | { mfaRequired: true; mfaToken: string };
+export type MfaStatus = { enabled: boolean; canEnrol: boolean; required: boolean; recoveryCodesLeft: number };
+
 @Injectable({ providedIn: 'root' })
 export class DjangoApiService {
   private accessToken: string | null = null;
@@ -327,13 +335,40 @@ export class DjangoApiService {
   }
 
   login(email: string, password: string) {
-    return this.request<{ tokens: { access: string; refresh: string }; user: Record<string, unknown> }>(
-      '/api/v1/auth/login/',
-      {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      },
-    );
+    return this.request<LoginResult>('/api/v1/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  /** Second sign-in step when the account has an authenticator app. */
+  verifyMfa(mfaToken: string, code: string) {
+    return this.request<SignedIn>('/api/v1/auth/mfa/verify/', {
+      method: 'POST',
+      body: JSON.stringify({ mfaToken, code }),
+    });
+  }
+
+  getMfaStatus() {
+    return this.request<MfaStatus>('/api/v1/auth/mfa/');
+  }
+
+  startMfaSetup() {
+    return this.request<{ secret: string; otpauthUri: string }>('/api/v1/auth/mfa/setup/', { method: 'POST' });
+  }
+
+  confirmMfaSetup(code: string) {
+    return this.request<{ enabled: boolean; recoveryCodes: string[] }>('/api/v1/auth/mfa/confirm/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+  }
+
+  disableMfa(code: string) {
+    return this.request<{ enabled: boolean }>('/api/v1/auth/mfa/disable/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
   }
 
   /** Works for self-service reset and first-time ops invites (no session required). */

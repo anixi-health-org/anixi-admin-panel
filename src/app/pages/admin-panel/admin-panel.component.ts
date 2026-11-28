@@ -149,6 +149,7 @@ const navGroups: NavGroup[] = [
         path: '/audit-log',
         permissions: ['viewAudit'],
       },
+      { name: 'Two-step sign-in', icon: 'shield-check', path: '/security' },
     ],
   },
 ];

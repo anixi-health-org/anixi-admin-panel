@@ -22,6 +22,7 @@ import { PendingActivationsComponent } from './pending-activations/pending-activ
 import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
 import { PremiumComponent } from './premium/premium.component';
 import { PlansBillingComponent } from './plans-billing/plans-billing.component';
+import { SecurityComponent } from './security/security.component';
 import { OrdersComponent } from './orders/orders.component';
 import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.component';
 import { authGuard } from '../guards/auth.guard';
@@ -133,6 +134,7 @@ const routes: Routes = [
         canActivate: [adminPermissionGuard('manageUsers')],
       },
       { path: 'medical-schemes', component: MedicalSchemesComponent },
+      { path: 'security', component: SecurityComponent },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
