@@ -31,6 +31,12 @@ const FEATURE_OPTIONS: FeatureOption[] = [
   { group: 'Ayah', key: 'ayah_voice_calls', label: 'Voice calls with Ayah', hint: 'Text chat with Ayah stays free.' },
   {
     group: 'Ayah',
+    key: 'ayah_avatar',
+    label: 'Face to face with Ayah',
+    hint: 'Live video avatar. Separate from voice calls. English only.',
+  },
+  {
+    group: 'Ayah',
     key: 'ayah_natural_voice',
     label: "Ayah's natural voice",
     hint: "Ayah's lifelike voice when she speaks. Free Warriors hear the standard voice.",

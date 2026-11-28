@@ -1,5 +1,6 @@
 export type PremiumFeatureKey =
   | 'ayah_voice_calls'
+  | 'ayah_avatar'
   | 'ayah_natural_voice'
   | 'ayah_unlimited_chat'
   | 'ayah_photo_questions'
