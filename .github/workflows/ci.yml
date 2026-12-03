@@ -34,8 +34,7 @@ jobs:
         run: npx ng build --configuration production
 
       - name: npm audit
-        continue-on-error: true
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=critical
 
       - name: Unit tests (Karma, headless Chrome)
         run: npx ng test --watch=false --browsers=ChromeHeadless
