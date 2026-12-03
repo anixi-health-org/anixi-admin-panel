@@ -517,6 +517,19 @@ export class DjangoApiService {
     return this.request<Array<Record<string, unknown>>>('/api/v1/auth/admin/practices/');
   }
 
+  listPracticeModules(practiceId: string) {
+    return this.request<{ modules: Array<Record<string, unknown>> }>(
+      `/api/v1/facility/${encodeURIComponent(practiceId)}/modules/`,
+    );
+  }
+
+  setPracticeModule(practiceId: string, body: { action: string; key?: string; preset?: string }) {
+    return this.request<{ modules: Array<Record<string, unknown>> }>(
+      `/api/v1/facility/${encodeURIComponent(practiceId)}/modules/`,
+      { method: 'PATCH', body: JSON.stringify(body) },
+    );
+  }
+
   listPracticeMembers(practiceId: string) {
     return this.request<Array<Record<string, unknown>>>(
       `/api/v1/auth/admin/practices/${encodeURIComponent(practiceId)}/members/`,
