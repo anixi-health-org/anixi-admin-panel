@@ -15,6 +15,7 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { MarketplacePartnersComponent } from './marketplace-partners/marketplace-partners.component';
 import { CorporatesInsurancesComponent } from './corporates-insurances/corporates-insurances.component';
 import { AyahOpsComponent } from './ayah-ops/ayah-ops.component';
+import { AyahHealthComponent } from './ayah-health/ayah-health.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
@@ -92,6 +93,11 @@ const routes: Routes = [
       {
         path: 'ayah',
         component: AyahOpsComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
+      {
+        path: 'ayah-health',
+        component: AyahHealthComponent,
         canActivate: [adminPermissionGuard('manageUsers')],
       },
       { path: 'certificat-viewer', component: PdfViewerComponent },

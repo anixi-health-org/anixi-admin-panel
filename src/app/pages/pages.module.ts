@@ -41,6 +41,7 @@ import { MarketplacePartnersComponent } from './marketplace-partners/marketplace
 import { CorporatesInsurancesComponent } from './corporates-insurances/corporates-insurances.component';
 import { PatientImportComponent } from './patient-import/patient-import.component';
 import { AyahOpsComponent } from './ayah-ops/ayah-ops.component';
+import { AyahHealthComponent } from './ayah-health/ayah-health.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
@@ -77,6 +78,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     CorporatesInsurancesComponent,
     PatientImportComponent,
     AyahOpsComponent,
+    AyahHealthComponent,
     AyahResponseComponent,
     AnalyticsComponent,
     AuditLogComponent,

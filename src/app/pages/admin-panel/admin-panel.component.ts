@@ -70,6 +70,7 @@ const navGroups: NavGroup[] = [
         permissions: ['manageUsers'],
       },
       { name: 'Ayah', icon: 'sparkles', path: '/ayah', permissions: ['manageUsers'] },
+      { name: 'Ayah health', icon: 'activity', path: '/ayah-health', permissions: ['manageUsers'] },
     ],
   },
   {

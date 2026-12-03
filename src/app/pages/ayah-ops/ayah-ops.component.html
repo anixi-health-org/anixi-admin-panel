@@ -146,7 +146,7 @@
 
     @if (cards.length || cardNotice) {
       <section class="ayah-approval-dock" aria-label="Waiting for your approval">
-        <p class="ayah-approval-dock__title">Action required — approve to send</p>
+        <p class="ayah-approval-dock__title">Action required: approve to send</p>
         @if (cardNotice) {
           <p class="ayah-cards__notice" [class.ayah-cards__notice--error]="cardNoticeError">{{ cardNotice }}</p>
         }

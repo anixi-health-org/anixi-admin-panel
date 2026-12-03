@@ -1,0 +1,18 @@
+.ayah-health-panel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+.ayah-health-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+}
+
+.ayah-health-panel ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.ayah-health-panel li {
+  margin-bottom: 0.35rem;
+}

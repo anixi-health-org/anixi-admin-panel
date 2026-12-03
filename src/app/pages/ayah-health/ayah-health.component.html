@@ -1,0 +1,91 @@
+<div class="ops-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Ayah</p>
+      <h1 class="ops-page-header__title">Health and usage</h1>
+      <p class="ops-page-header__subtitle">
+        Latency, cost, consent, scribe, crisis handoffs, and draft approval rates.
+      </p>
+    </div>
+  </header>
+
+  @if (loading) {
+    <app-ops-page-skeleton variant="metrics" [metrics]="4"></app-ops-page-skeleton>
+  } @else if (error) {
+    <div class="ops-empty">
+      <p class="ops-empty__title">Could not load Ayah ops</p>
+      <p class="ops-empty__text">{{ error }}</p>
+    </div>
+  } @else {
+    <section class="ops-metrics" aria-label="Ayah health">
+      <article class="ops-metric">
+        <p class="ops-metric__label">Runs (24h)</p>
+        <p class="ops-metric__value">{{ health?.runs ?? 0 }}</p>
+        <p class="ops-metric__hint">{{ health?.failed ?? 0 }} failed</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Average latency</p>
+        <p class="ops-metric__value">{{ health?.averageLatencyMs ?? 0 }} ms</p>
+        <p class="ops-metric__hint">Last {{ health?.windowHours ?? 24 }} hours</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Scribe sessions</p>
+        <p class="ops-metric__value">{{ health?.scribe?.sessions ?? 0 }}</p>
+        <p class="ops-metric__hint">{{ health?.scribe?.recording ?? 0 }} recording now</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Draft approval</p>
+        <p class="ops-metric__value">
+          @if (drafts == null || drafts.approvalRate == null) {
+            n/a
+          } @else {
+            {{ (drafts.approvalRate * 100).toFixed(0) }}%
+          }
+        </p>
+        <p class="ops-metric__hint">{{ drafts?.approved ?? 0 }} approved, {{ drafts?.rejected ?? 0 }} rejected</p>
+      </article>
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Usage by practice ({{ usagePeriod || 'this month' }})</h2>
+      @if (usage.length === 0) {
+        <p>No usage recorded this period.</p>
+      } @else {
+        <ul>
+          @for (row of usage; track row.practiceId) {
+            <li>
+              <strong>{{ row.practiceName }}</strong>
+              · {{ metricTotal(row) }} events
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Open crisis and handoffs</h2>
+      @if (handoffs.length === 0) {
+        <p>None open.</p>
+      } @else {
+        <ul>
+          @for (row of handoffs; track $index) {
+            <li>{{ handoffLabel(row) }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Consent audit (ayah.* and scribe.*)</h2>
+      @if (audit.length === 0) {
+        <p>No recent events.</p>
+      } @else {
+        <ul>
+          @for (row of audit; track row.id) {
+            <li>{{ row.action }} · {{ row.createdAt }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

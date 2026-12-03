@@ -1209,6 +1209,53 @@ export class DjangoApiService {
     }>(`/api/v1/patients/roster/import-jobs/${encodeURIComponent(jobId)}/`);
   }
 
+  getAyahHealth() {
+    return this.request<{
+      windowHours: number;
+      runs: number;
+      failed: number;
+      averageLatencyMs: number;
+      scribe?: { sessions: number; recording: number };
+    }>('/api/v1/companion/admin/health/');
+  }
+
+  getAyahUsage(period?: string) {
+    const qs = period ? `?period=${encodeURIComponent(period)}` : '';
+    return this.request<{
+      period: string;
+      practices: Array<{ practiceId: string; practiceName: string; metrics: Record<string, number> }>;
+    }>(`/api/v1/companion/admin/usage/${qs}`);
+  }
+
+  listAyahHandoffs(status = 'open') {
+    return this.request<Array<Record<string, unknown>>>(
+      `/api/v1/companion/admin/handoffs/?status=${encodeURIComponent(status)}`,
+    );
+  }
+
+  getAyahDraftRates() {
+    return this.request<{
+      windowDays: number;
+      total: number;
+      approved: number;
+      edited: number;
+      rejected: number;
+      approvalRate: number | null;
+    }>('/api/v1/companion/admin/draft-rates/');
+  }
+
+  listAyahConsentAudit() {
+    return this.request<
+      Array<{
+        id: string;
+        action: string;
+        actorId: string | null;
+        patientId: string | null;
+        createdAt: string | null;
+      }>
+    >('/api/v1/companion/admin/consent-audit/');
+  }
+
   /** Ayah cards waiting for this admin's approval (admin actions only). */
   async listAyahCards(): Promise<AyahCard[]> {
     const rows = await this.request<AyahCard[]>('/api/v1/companion/drafts/');
