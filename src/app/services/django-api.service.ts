@@ -1240,9 +1240,15 @@ export class DjangoApiService {
     }>(`/api/v1/companion/admin/usage/${qs}`);
   }
 
-  listAyahHandoffs(status = 'open') {
-    return this.request<Array<Record<string, unknown>>>(
-      `/api/v1/companion/admin/handoffs/?status=${encodeURIComponent(status)}`,
+  listAyahHandoffs(status: AyahHandoffStatus | 'all' = 'open') {
+    return this.request<AyahHandoff[]>(`/api/v1/companion/admin/handoffs/?status=${encodeURIComponent(status)}`);
+  }
+
+  /** Acknowledge or close a Warrior handoff from operations. */
+  actOnAyahHandoff(id: string, decision: 'acknowledge' | 'close') {
+    return this.request<AyahHandoff>(
+      `/api/v1/companion/admin/handoffs/${encodeURIComponent(id)}/${decision}/`,
+      { method: 'POST' },
     );
   }
 
@@ -1344,6 +1350,25 @@ export class DjangoApiService {
     return { text, response };
   }
 }
+
+export type AyahHandoffStatus = 'open' | 'acknowledged' | 'closed';
+
+/** One row of the ops handoff queue (Django `serialize_handoff_for_ops`). No handoff text. */
+export type AyahHandoff = {
+  handoffId: string;
+  status: AyahHandoffStatus;
+  urgency: 'routine' | 'urgent' | 'emergency';
+  routedTo: 'practice' | 'anixi_support' | 'both';
+  createdAt: string | null;
+  reason?: string;
+  summary?: string;
+  source?: string;
+  channel?: string;
+  practiceId?: string | null;
+  practiceName?: string | null;
+  acknowledgedAt?: string | null;
+  closedAt?: string | null;
+};
 
 export type AyahCard = {
   id: string;

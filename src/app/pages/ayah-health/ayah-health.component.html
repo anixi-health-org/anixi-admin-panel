@@ -64,12 +64,49 @@
 
     <section class="ops-panel ayah-health-panel">
       <h2>Open crisis and handoffs</h2>
+      @if (handoffError) {
+        <p class="ayah-handoff__error" role="alert">{{ handoffError }}</p>
+      }
       @if (handoffs.length === 0) {
         <p>None open.</p>
       } @else {
-        <ul>
-          @for (row of handoffs; track $index) {
-            <li>{{ handoffLabel(row) }}</li>
+        <ul class="ayah-handoffs">
+          @for (row of handoffs; track row.handoffId) {
+            <li class="ayah-handoff" [class.ayah-handoff--emergency]="row.urgency === 'emergency'">
+              <div class="ayah-handoff__head">
+                <span class="ops-badge" [ngClass]="urgencyBadge(row)">{{ urgencyLabel(row) }}</span>
+                <span class="ops-badge" [ngClass]="row.status === 'acknowledged' ? 'ops-badge--blue' : 'ops-badge--slate'">
+                  {{ statusLabel(row) }}
+                </span>
+                <span class="ayah-handoff__meta">To {{ routedLabel(row) }}</span>
+                @if (row.createdAt) {
+                  <time class="ayah-handoff__meta" [attr.datetime]="row.createdAt">{{ row.createdAt | date: 'd MMM, HH:mm' }}</time>
+                }
+              </div>
+              <p class="ayah-handoff__summary">{{ row.summary || row.reason || 'No summary given.' }}</p>
+              @if (canManageHandoffs) {
+                <div class="ayah-handoff__actions">
+                  @if (row.status === 'open') {
+                    <button
+                      type="button"
+                      class="ops-btn ops-btn--secondary"
+                      [disabled]="!!handoffBusyId"
+                      (click)="actOnHandoff(row, 'acknowledge')"
+                    >
+                      Acknowledge
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="ops-btn ops-btn--secondary"
+                    [disabled]="!!handoffBusyId"
+                    (click)="actOnHandoff(row, 'close')"
+                  >
+                    Close
+                  </button>
+                </div>
+              }
+            </li>
           }
         </ul>
       }
