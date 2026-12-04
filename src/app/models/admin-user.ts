@@ -10,6 +10,7 @@ export type AdminPermissions = {
   manageCatalog?: boolean;
   manageContent?: boolean;
   managePartners?: boolean;
+  manageHandoffs?: boolean;
 };
 
 export interface AdminUser {
