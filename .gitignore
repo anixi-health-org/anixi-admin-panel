@@ -52,3 +52,32 @@ src/environments/environment.local.ts
 
 # Graphify local knowledge graph
 graphify-out/
+
+# Documentation lives in Google Drive (Technology folder), never in GitHub.
+docs/
+*.doc
+*.docx
+*.pdf
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.odt
+*.rtf
+*.md
+!README.md
+!CLAUDE.md
+!AGENTS.md
+!.github/**/*.md
+!.agents/**/*.md
+
+# Credentials are never committed.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.p12
+*.key
+google-services.json
+GoogleService-Info.plist

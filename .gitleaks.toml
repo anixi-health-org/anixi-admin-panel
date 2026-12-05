@@ -1,0 +1,9 @@
+# Secret scanning for CI. Allowlisted paths hold known non-secrets only.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secrets"
+paths = [
+  '''(^|/)src/environments/environment(\.development)?\.ts$''',
+]
