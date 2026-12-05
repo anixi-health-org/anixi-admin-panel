@@ -1,0 +1,128 @@
+<div class="ops-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Ayah</p>
+      <h1 class="ops-page-header__title">Health and usage</h1>
+      <p class="ops-page-header__subtitle">
+        Latency, cost, consent, scribe, crisis handoffs, and draft approval rates.
+      </p>
+    </div>
+  </header>
+
+  @if (loading) {
+    <app-ops-page-skeleton variant="metrics" [metrics]="4"></app-ops-page-skeleton>
+  } @else if (error) {
+    <div class="ops-empty">
+      <p class="ops-empty__title">Could not load Ayah ops</p>
+      <p class="ops-empty__text">{{ error }}</p>
+    </div>
+  } @else {
+    <section class="ops-metrics" aria-label="Ayah health">
+      <article class="ops-metric">
+        <p class="ops-metric__label">Runs (24h)</p>
+        <p class="ops-metric__value">{{ health?.runs ?? 0 }}</p>
+        <p class="ops-metric__hint">{{ health?.failed ?? 0 }} failed</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Average latency</p>
+        <p class="ops-metric__value">{{ health?.averageLatencyMs ?? 0 }} ms</p>
+        <p class="ops-metric__hint">Last {{ health?.windowHours ?? 24 }} hours</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Scribe sessions</p>
+        <p class="ops-metric__value">{{ health?.scribe?.sessions ?? 0 }}</p>
+        <p class="ops-metric__hint">{{ health?.scribe?.recording ?? 0 }} recording now</p>
+      </article>
+      <article class="ops-metric">
+        <p class="ops-metric__label">Draft approval</p>
+        <p class="ops-metric__value">
+          @if (drafts == null || drafts.approvalRate == null) {
+            n/a
+          } @else {
+            {{ (drafts.approvalRate * 100).toFixed(0) }}%
+          }
+        </p>
+        <p class="ops-metric__hint">{{ drafts?.approved ?? 0 }} approved, {{ drafts?.rejected ?? 0 }} rejected</p>
+      </article>
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Usage by practice ({{ usagePeriod || 'this month' }})</h2>
+      @if (usage.length === 0) {
+        <p>No usage recorded this period.</p>
+      } @else {
+        <ul>
+          @for (row of usage; track row.practiceId) {
+            <li>
+              <strong>{{ row.practiceName }}</strong>
+              · {{ metricTotal(row) }} events
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Open crisis and handoffs</h2>
+      @if (handoffError) {
+        <p class="ayah-handoff__error" role="alert">{{ handoffError }}</p>
+      }
+      @if (handoffs.length === 0) {
+        <p>None open.</p>
+      } @else {
+        <ul class="ayah-handoffs">
+          @for (row of handoffs; track row.handoffId) {
+            <li class="ayah-handoff" [class.ayah-handoff--emergency]="row.urgency === 'emergency'">
+              <div class="ayah-handoff__head">
+                <span class="ops-badge" [ngClass]="urgencyBadge(row)">{{ urgencyLabel(row) }}</span>
+                <span class="ops-badge" [ngClass]="row.status === 'acknowledged' ? 'ops-badge--blue' : 'ops-badge--slate'">
+                  {{ statusLabel(row) }}
+                </span>
+                <span class="ayah-handoff__meta">To {{ routedLabel(row) }}</span>
+                @if (row.createdAt) {
+                  <time class="ayah-handoff__meta" [attr.datetime]="row.createdAt">{{ row.createdAt | date: 'd MMM, HH:mm' }}</time>
+                }
+              </div>
+              <p class="ayah-handoff__summary">{{ row.summary || row.reason || 'No summary given.' }}</p>
+              @if (canManageHandoffs) {
+                <div class="ayah-handoff__actions">
+                  @if (row.status === 'open') {
+                    <button
+                      type="button"
+                      class="ops-btn ops-btn--secondary"
+                      [disabled]="!!handoffBusyId"
+                      (click)="actOnHandoff(row, 'acknowledge')"
+                    >
+                      Acknowledge
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="ops-btn ops-btn--secondary"
+                    [disabled]="!!handoffBusyId"
+                    (click)="actOnHandoff(row, 'close')"
+                  >
+                    Close
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="ops-panel ayah-health-panel">
+      <h2>Consent audit (ayah.* and scribe.*)</h2>
+      @if (audit.length === 0) {
+        <p>No recent events.</p>
+      } @else {
+        <ul>
+          @for (row of audit; track row.id) {
+            <li>{{ row.action }} · {{ row.createdAt }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

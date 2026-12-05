@@ -87,6 +87,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.activeSlide = index;
   }
 
+  /** Set after the password step when the account has an authenticator app. */
+  mfaToken: string | null = null;
+  mfaCode = '';
+
+  cancelMfa(): void {
+    this.mfaToken = null;
+    this.mfaCode = '';
+    this.errorMessage = '';
+  }
+
   async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -99,7 +109,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     const { email, password } = this.loginForm.value;
 
     try {
-      await this.authService.signIn(email, password);
+      if (this.mfaToken) {
+        await this.authService.verifyMfa(this.mfaToken, this.mfaCode, email);
+      } else {
+        const signedIn = await this.authService.signIn(email, password);
+        if ('mfaToken' in signedIn) {
+          this.mfaToken = signedIn.mfaToken;
+          return;
+        }
+      }
+      this.mfaToken = null;
       await this.router.navigate(['/dashboard']);
     } catch (error: unknown) {
       const firebaseError = error as { code?: string; message?: string };

@@ -7,7 +7,7 @@ import {
   map,
 } from 'rxjs';
 import { AdminOpsRole, AdminPermissions, AdminUser } from '../models/admin-user';
-import { DjangoApiService } from './django-api.service';
+import { DjangoApiService, SignedIn } from './django-api.service';
 
 const SESSION_KEY = 'anixi_admin_session';
 
@@ -145,8 +145,21 @@ export class AuthService {
     }
   }
 
-  async signIn(email: string, password: string): Promise<AdminUser> {
+  /** Returns the admin, or a challenge token when the account needs an authenticator code. */
+  async signIn(email: string, password: string): Promise<AdminUser | { mfaToken: string }> {
     const result = await this.djangoApi.login(email.trim(), password);
+    if ('mfaRequired' in result) {
+      return { mfaToken: result.mfaToken };
+    }
+    return this.completeSignIn(result, email);
+  }
+
+  async verifyMfa(mfaToken: string, code: string, email: string): Promise<AdminUser> {
+    const result = await this.djangoApi.verifyMfa(mfaToken, code.trim());
+    return this.completeSignIn(result, email);
+  }
+
+  private completeSignIn(result: SignedIn, email: string): AdminUser {
     const userRecord = result.user;
     const role = String(userRecord['role'] ?? '');
     const isStaff = Boolean(userRecord['isStaff'] ?? userRecord['is_staff']);

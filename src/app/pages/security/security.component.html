@@ -1,0 +1,73 @@
+<div class="ops-page security-page">
+  <header class="ops-page-header">
+    <div class="ops-page-header__copy">
+      <p class="ops-page-header__eyebrow">Your account</p>
+      <h1 class="ops-page-header__title">Two-step sign-in</h1>
+      <p class="ops-page-header__subtitle">
+        After your password, Anixi asks for a code from an authenticator app on your phone (Google Authenticator,
+        Microsoft Authenticator, 1Password and similar). A stolen password alone then cannot open patient data.
+      </p>
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="ops-flash ops-flash--error" role="alert">{{ error }}</p>
+  }
+  @if (flash) {
+    <p class="ops-flash ops-flash--ok" role="status">{{ flash }}</p>
+  }
+
+  <section class="ops-panel">
+    <div class="ops-panel__body">
+      @if (!status) {
+        <p class="security-muted">Loading…</p>
+      } @else if (!status.canEnrol) {
+        <p class="security-muted">Two-step sign-in is not available for this account yet.</p>
+      } @else if (status.enabled) {
+        <p><span class="ops-badge ops-badge--green">On</span> {{ status.recoveryCodesLeft }} recovery codes left.</p>
+        <label class="ops-field">
+          <span class="ops-field__label">To turn it off, enter a current code or a recovery code</span>
+          <input class="ops-input security-code" autocomplete="one-time-code" [value]="code"
+            (input)="code = $any($event.target).value" />
+        </label>
+        <button type="button" class="ops-btn ops-btn--danger" (click)="turnOff()" [disabled]="busy || !code.trim()">
+          Turn off
+        </button>
+      } @else if (setup) {
+        <ol class="security-steps">
+          <li>In your authenticator app, add an account and choose "enter a setup key".</li>
+          <li>Account: your email. Key: <code class="security-key">{{ groupedSecret }}</code> (time based).</li>
+          <li>On your phone you can instead <a [href]="setup.otpauthUri">open it in the authenticator</a>.</li>
+          <li>Enter the 6-digit code the app shows.</li>
+        </ol>
+        <label class="ops-field">
+          <span class="ops-field__label">Code</span>
+          <input class="ops-input security-code" inputmode="numeric" autocomplete="one-time-code" [value]="code"
+            (input)="code = $any($event.target).value" />
+        </label>
+        <button type="button" class="ops-btn ops-btn--primary" (click)="confirm()" [disabled]="busy || !code.trim()">
+          Turn on
+        </button>
+      } @else {
+        <p>
+          <span class="ops-badge ops-badge--slate">Off</span>
+          @if (status.required) {
+            Your role must use two-step sign-in. Set it up now.
+          }
+        </p>
+        <button type="button" class="ops-btn ops-btn--primary" (click)="start()" [disabled]="busy">Set up</button>
+      }
+
+      @if (recoveryCodes.length) {
+        <div class="ops-note ops-note--amber security-codes">
+          <p><strong>Recovery codes.</strong> Each works once if you lose your phone. Store them in a password manager.</p>
+          <ul>
+            @for (c of recoveryCodes; track c) {
+              <li><code>{{ c }}</code></li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+</div>

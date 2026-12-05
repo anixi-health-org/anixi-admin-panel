@@ -1,0 +1,64 @@
+.ayah-health-panel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+.ayah-health-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+}
+
+.ayah-health-panel ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.ayah-health-panel li {
+  margin-bottom: 0.35rem;
+}
+
+.ayah-health-panel ul.ayah-handoffs {
+  list-style: none;
+  padding-left: 0;
+}
+
+.ayah-handoff {
+  padding: 0.75rem 0;
+  border-top: 1px solid #e6ebef;
+}
+
+.ayah-handoff:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ayah-handoff--emergency {
+  border-left: 3px solid #b42318;
+  padding-left: 0.75rem;
+}
+
+.ayah-handoff__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ayah-handoff__meta {
+  font-size: 0.8125rem;
+  color: #4b5a6b;
+}
+
+.ayah-handoff__summary {
+  margin: 0.4rem 0 0.5rem;
+}
+
+.ayah-handoff__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ayah-handoff__error {
+  color: #b42318;
+  margin: 0 0 0.75rem;
+}

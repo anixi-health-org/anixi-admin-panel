@@ -41,12 +41,15 @@ import { MarketplacePartnersComponent } from './marketplace-partners/marketplace
 import { CorporatesInsurancesComponent } from './corporates-insurances/corporates-insurances.component';
 import { PatientImportComponent } from './patient-import/patient-import.component';
 import { AyahOpsComponent } from './ayah-ops/ayah-ops.component';
+import { AyahHealthComponent } from './ayah-health/ayah-health.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
 import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
 import { PremiumComponent } from './premium/premium.component';
+import { PlansBillingComponent } from './plans-billing/plans-billing.component';
+import { SecurityComponent } from './security/security.component';
 import { OrdersComponent } from './orders/orders.component';
 import { RichTextEditorComponent } from '../components/rich-text-editor/rich-text-editor.component';
 import { OpsPaginationComponent } from '../components/ops-pagination/ops-pagination.component';
@@ -75,6 +78,7 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     CorporatesInsurancesComponent,
     PatientImportComponent,
     AyahOpsComponent,
+    AyahHealthComponent,
     AyahResponseComponent,
     AnalyticsComponent,
     AuditLogComponent,
@@ -90,6 +94,8 @@ import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.compo
     OpsPaginationComponent,
     OpsPageSkeletonComponent,
     MedicalSchemesComponent,
+    PlansBillingComponent,
+    SecurityComponent,
   ],
   imports: [
     CommonModule,

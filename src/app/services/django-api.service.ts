@@ -11,7 +11,19 @@ import {
   SponsorProgrammeRow,
 } from '../models/sponsor';
 import { AppInviteRow, AppInviteSummary } from '../models/admin-user';
-import { PremiumPlan, PremiumPlanUpdate, PremiumSubscriber, PremiumSummary } from '../models/premium';
+import {
+  EmployerClinicLink,
+  PlanCatalog,
+  PracticeBillingRequestRow,
+  PracticeBillingStatus,
+  PracticeCommercialOverview,
+  PracticeCommercialRow,
+  PremiumPlan,
+  PremiumPlanUpdate,
+  PremiumSubscriber,
+  PremiumSummary,
+  SubscriptionPlanRow,
+} from '../models/premium';
 import {
   CommunityReport,
   CommunityReportAction,
@@ -47,6 +59,14 @@ type Envelope<T> = {
   error?: unknown;
   metadata?: Record<string, unknown> | null;
 };
+
+export type SignedIn = {
+  tokens: { access: string; refresh: string };
+  user: Record<string, unknown>;
+  mfaSetupRequired?: boolean;
+};
+export type LoginResult = SignedIn | { mfaRequired: true; mfaToken: string };
+export type MfaStatus = { enabled: boolean; canEnrol: boolean; required: boolean; recoveryCodesLeft: number };
 
 @Injectable({ providedIn: 'root' })
 export class DjangoApiService {
@@ -315,13 +335,40 @@ export class DjangoApiService {
   }
 
   login(email: string, password: string) {
-    return this.request<{ tokens: { access: string; refresh: string }; user: Record<string, unknown> }>(
-      '/api/v1/auth/login/',
-      {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      },
-    );
+    return this.request<LoginResult>('/api/v1/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  /** Second sign-in step when the account has an authenticator app. */
+  verifyMfa(mfaToken: string, code: string) {
+    return this.request<SignedIn>('/api/v1/auth/mfa/verify/', {
+      method: 'POST',
+      body: JSON.stringify({ mfaToken, code }),
+    });
+  }
+
+  getMfaStatus() {
+    return this.request<MfaStatus>('/api/v1/auth/mfa/');
+  }
+
+  startMfaSetup() {
+    return this.request<{ secret: string; otpauthUri: string }>('/api/v1/auth/mfa/setup/', { method: 'POST' });
+  }
+
+  confirmMfaSetup(code: string) {
+    return this.request<{ enabled: boolean; recoveryCodes: string[] }>('/api/v1/auth/mfa/confirm/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+  }
+
+  disableMfa(code: string) {
+    return this.request<{ enabled: boolean }>('/api/v1/auth/mfa/disable/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
   }
 
   /** Works for self-service reset and first-time ops invites (no session required). */
@@ -468,6 +515,19 @@ export class DjangoApiService {
 
   listPractices() {
     return this.request<Array<Record<string, unknown>>>('/api/v1/auth/admin/practices/');
+  }
+
+  listPracticeModules(practiceId: string) {
+    return this.request<{ modules: Array<Record<string, unknown>> }>(
+      `/api/v1/facility/${encodeURIComponent(practiceId)}/modules/`,
+    );
+  }
+
+  setPracticeModule(practiceId: string, body: { action: string; key?: string; preset?: string }) {
+    return this.request<{ modules: Array<Record<string, unknown>> }>(
+      `/api/v1/facility/${encodeURIComponent(practiceId)}/modules/`,
+      { method: 'PATCH', body: JSON.stringify(body) },
+    );
   }
 
   listPracticeMembers(practiceId: string) {
@@ -839,6 +899,43 @@ export class DjangoApiService {
     });
   }
 
+  listPlans() {
+    return this.request<PlanCatalog>('/api/v1/subscriptions/admin/plans/');
+  }
+
+  updatePlan(code: string, patch: Record<string, unknown>) {
+    return this.request<SubscriptionPlanRow>(`/api/v1/subscriptions/admin/plans/${encodeURIComponent(code)}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  getPracticeCommercial(q = '') {
+    const suffix = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : '';
+    return this.request<PracticeCommercialOverview>(`/api/v1/subscriptions/admin/practices/${suffix}`);
+  }
+
+  updatePracticeCommercial(
+    practiceId: string,
+    patch: { planCode?: string; clinicianSeats?: number; giftSeats?: number; grandfathered?: boolean },
+  ) {
+    return this.request<PracticeCommercialRow>(`/api/v1/subscriptions/admin/practices/${practiceId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  updatePracticeBillingRequest(requestId: string, status: PracticeBillingStatus) {
+    return this.request<PracticeBillingRequestRow>(`/api/v1/subscriptions/admin/billing-requests/${requestId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  listEmployerClinicLinks() {
+    return this.request<EmployerClinicLink[]>('/api/v1/occupational/admin/site-links/');
+  }
+
   listPremiumSubscribers(params: { status?: string; q?: string; page?: number; pageSize?: number }) {
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
@@ -1125,6 +1222,59 @@ export class DjangoApiService {
     }>(`/api/v1/patients/roster/import-jobs/${encodeURIComponent(jobId)}/`);
   }
 
+  getAyahHealth() {
+    return this.request<{
+      windowHours: number;
+      runs: number;
+      failed: number;
+      averageLatencyMs: number;
+      scribe?: { sessions: number; recording: number };
+    }>('/api/v1/companion/admin/health/');
+  }
+
+  getAyahUsage(period?: string) {
+    const qs = period ? `?period=${encodeURIComponent(period)}` : '';
+    return this.request<{
+      period: string;
+      practices: Array<{ practiceId: string; practiceName: string; metrics: Record<string, number> }>;
+    }>(`/api/v1/companion/admin/usage/${qs}`);
+  }
+
+  listAyahHandoffs(status: AyahHandoffStatus | 'all' = 'open') {
+    return this.request<AyahHandoff[]>(`/api/v1/companion/admin/handoffs/?status=${encodeURIComponent(status)}`);
+  }
+
+  /** Acknowledge or close a Warrior handoff from operations. */
+  actOnAyahHandoff(id: string, decision: 'acknowledge' | 'close') {
+    return this.request<AyahHandoff>(
+      `/api/v1/companion/admin/handoffs/${encodeURIComponent(id)}/${decision}/`,
+      { method: 'POST' },
+    );
+  }
+
+  getAyahDraftRates() {
+    return this.request<{
+      windowDays: number;
+      total: number;
+      approved: number;
+      edited: number;
+      rejected: number;
+      approvalRate: number | null;
+    }>('/api/v1/companion/admin/draft-rates/');
+  }
+
+  listAyahConsentAudit() {
+    return this.request<
+      Array<{
+        id: string;
+        action: string;
+        actorId: string | null;
+        patientId: string | null;
+        createdAt: string | null;
+      }>
+    >('/api/v1/companion/admin/consent-audit/');
+  }
+
   /** Ayah cards waiting for this admin's approval (admin actions only). */
   async listAyahCards(): Promise<AyahCard[]> {
     const rows = await this.request<AyahCard[]>('/api/v1/companion/drafts/');
@@ -1200,6 +1350,25 @@ export class DjangoApiService {
     return { text, response };
   }
 }
+
+export type AyahHandoffStatus = 'open' | 'acknowledged' | 'closed';
+
+/** One row of the ops handoff queue (Django `serialize_handoff_for_ops`). No handoff text. */
+export type AyahHandoff = {
+  handoffId: string;
+  status: AyahHandoffStatus;
+  urgency: 'routine' | 'urgent' | 'emergency';
+  routedTo: 'practice' | 'anixi_support' | 'both';
+  createdAt: string | null;
+  reason?: string;
+  summary?: string;
+  source?: string;
+  channel?: string;
+  practiceId?: string | null;
+  practiceName?: string | null;
+  acknowledgedAt?: string | null;
+  closedAt?: string | null;
+};
 
 export type AyahCard = {
   id: string;

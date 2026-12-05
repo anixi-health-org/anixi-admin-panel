@@ -15,12 +15,15 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { MarketplacePartnersComponent } from './marketplace-partners/marketplace-partners.component';
 import { CorporatesInsurancesComponent } from './corporates-insurances/corporates-insurances.component';
 import { AyahOpsComponent } from './ayah-ops/ayah-ops.component';
+import { AyahHealthComponent } from './ayah-health/ayah-health.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
 import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
 import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
 import { PremiumComponent } from './premium/premium.component';
+import { PlansBillingComponent } from './plans-billing/plans-billing.component';
+import { SecurityComponent } from './security/security.component';
 import { OrdersComponent } from './orders/orders.component';
 import { MedicalSchemesComponent } from './medical-schemes/medical-schemes.component';
 import { authGuard } from '../guards/auth.guard';
@@ -92,6 +95,11 @@ const routes: Routes = [
         component: AyahOpsComponent,
         canActivate: [adminPermissionGuard('manageUsers')],
       },
+      {
+        path: 'ayah-health',
+        component: AyahHealthComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
       { path: 'certificat-viewer', component: PdfViewerComponent },
       {
         path: 'users',
@@ -126,7 +134,13 @@ const routes: Routes = [
         component: PremiumComponent,
         canActivate: [adminPermissionGuard('manageUsers')],
       },
+      {
+        path: 'plans-billing',
+        component: PlansBillingComponent,
+        canActivate: [adminPermissionGuard('manageUsers')],
+      },
       { path: 'medical-schemes', component: MedicalSchemesComponent },
+      { path: 'security', component: SecurityComponent },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
