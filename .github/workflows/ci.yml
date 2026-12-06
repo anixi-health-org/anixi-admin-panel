@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify Sentry SDK
+        run: node scripts/verify-node-deps.cjs @sentry/angular
+
       - name: Typecheck
         run: npx tsc -p tsconfig.app.json --noEmit
 

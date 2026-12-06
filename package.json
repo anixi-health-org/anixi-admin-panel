@@ -4,6 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "prestart": "node scripts/verify-node-deps.cjs @sentry/angular",
+    "prebuild": "node scripts/verify-node-deps.cjs @sentry/angular",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
