@@ -39,19 +39,19 @@ const FEATURE_OPTIONS: FeatureOption[] = [
     group: 'Ayah',
     key: 'ayah_natural_voice',
     label: "Ayah's natural voice",
-    hint: "Ayah's lifelike voice when she speaks. Free Warriors hear the standard voice.",
+    hint: "Ayah's lifelike voice when she speaks. Free Patients hear the standard voice.",
   },
   {
     group: 'Ayah',
     key: 'ayah_unlimited_chat',
     label: 'Unlimited chat with Ayah',
-    hint: 'Free Warriors get the daily allowance below. Urgent and crisis messages always go through.',
+    hint: 'Free Patients get the daily allowance below. Urgent and crisis messages always go through.',
   },
   {
     group: 'Ayah',
     key: 'ayah_photo_questions',
     label: 'Send photos to Ayah',
-    hint: 'Photos of pills, meals or letters in chat. Free Warriors can describe them in words.',
+    hint: 'Photos of pills, meals or letters in chat. Free Patients can describe them in words.',
   },
   { group: 'Health', key: 'extra_storage', label: 'More document storage', hint: 'Uses the storage sizes below.' },
   {
@@ -233,10 +233,10 @@ export class PremiumComponent implements OnInit {
 
   async save(putOnSale?: boolean): Promise<void> {
     if (!this.draft || !this.plan) return;
-    if (putOnSale === false && !confirm('Take Premium off sale? Warriors will no longer be able to buy it, and locked features unlock for everyone. Current subscribers keep Premium.')) {
+    if (putOnSale === false && !confirm('Take Premium off sale? Patients will no longer be able to buy it, and locked features unlock for everyone. Current subscribers keep Premium.')) {
       return;
     }
-    if (putOnSale === true && !confirm('Put Premium on sale? The features ticked below lock for Warriors who do not have Premium.')) {
+    if (putOnSale === true && !confirm('Put Premium on sale? The features ticked below lock for Patients who do not have Premium.')) {
       return;
     }
     let patch;

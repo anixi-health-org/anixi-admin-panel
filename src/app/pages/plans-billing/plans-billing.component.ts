@@ -153,7 +153,7 @@ export class PlansBillingComponent implements OnInit {
   }
 
   audienceLabel(plan: SubscriptionPlanRow): string {
-    return plan.audience === 'practice' ? 'Practice' : 'Warrior';
+    return plan.audience === 'practice' ? 'Practice' : 'Patient';
   }
 
   private async run(key: string, work: () => Promise<string>): Promise<void> {

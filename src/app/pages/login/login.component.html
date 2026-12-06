@@ -80,12 +80,19 @@
 
   <aside class="auth-hero">
     @for (slide of slides; track slide.image; let i = $index) {
-      <div
-        class="hero-bg"
-        [class.active]="i === activeSlide"
-        [style.background-image]="'url(' + slide.image + ')'"
-        aria-hidden="true"
-      ></div>
+      @if (i === 0 || i === activeSlide || i === (activeSlide + 1) % slides.length) {
+        <img
+          class="hero-bg"
+          [class.active]="i === activeSlide"
+          [src]="slide.image"
+          alt=""
+          width="1024"
+          height="1536"
+          decoding="async"
+          [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
+        />
+      }
     }
     <div class="hero-scrim hero-scrim-bottom" aria-hidden="true"></div>
     <div class="hero-scrim hero-scrim-left" aria-hidden="true"></div>

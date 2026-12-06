@@ -71,7 +71,7 @@ export class AyahOpsComponent implements OnInit, AfterViewChecked {
   /** One conversation per visit, so Ayah remembers what was said a moment ago. */
   private readonly threadId = `ops-ayah-${Date.now()}`;
   readonly quickPromptReminders =
-    'How many Warriors still have not activated their account? Then remind all of them by WhatsApp, in batches.';
+    'How many Patients still have not activated their account? Then remind all of them by WhatsApp, in batches.';
   readonly quickPromptOverview = 'What needs my attention on the platform today?';
   readonly quickPromptBulk =
     'Which patients will this bulk UniCharts file create vs update, and what should I watch for?';
@@ -86,7 +86,7 @@ export class AyahOpsComponent implements OnInit, AfterViewChecked {
         id: this.nextChatId(),
         role: 'assistant',
         content:
-          'Hi. Ask me anything about the platform, or tell me what to do: remind Warriors to activate, review doctors, handle community reports, partners, programmes and more. I prepare it as a card below for you to approve. I can also import UniCharts PDFs.',
+          'Hi. Ask me anything about the platform, or tell me what to do: remind Patients to activate, review doctors, handle community reports, partners, programmes and more. I prepare it as a card below for you to approve. I can also import UniCharts PDFs.',
       },
     ];
     void this.loadPractices();

@@ -9,7 +9,7 @@ const HTML_ESCAPES: Record<string, string> = {
   "'": '&#39;',
 };
 
-/** Turns URLs in plain text (community posts written by Warriors) into links. */
+/** Turns URLs in plain text (community posts written by Patients) into links. */
 @Pipe({
   name: 'linkify',
   standalone: false,

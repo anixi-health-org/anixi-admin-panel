@@ -513,6 +513,19 @@ export class DjangoApiService {
     );
   }
 
+  getAdminUser(userId: string) {
+    return this.request<Record<string, unknown>>(
+      `/api/v1/auth/admin/users/${encodeURIComponent(userId)}/`,
+    );
+  }
+
+  queueProfessionalCaregiverListing(userId: string) {
+    return this.request<Record<string, unknown>>(
+      `/api/v1/auth/admin/users/${encodeURIComponent(userId)}/queue-professional-caregiver/`,
+      { method: 'POST', body: '{}' },
+    );
+  }
+
   listPractices() {
     return this.request<Array<Record<string, unknown>>>('/api/v1/auth/admin/practices/');
   }

@@ -439,7 +439,7 @@ export class MarketplacePartnersComponent implements OnInit, OnDestroy {
   async suspendFromPatientMarket(id: string): Promise<void> {
     if (
       !window.confirm(
-        'Suspend this partner on the patient Market? Warriors will not see their listing until you restore it.',
+        'Suspend this partner on the patient Market? Patients will not see their listing until you restore it.',
       )
     ) {
       return;

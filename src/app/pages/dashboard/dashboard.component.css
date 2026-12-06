@@ -42,11 +42,7 @@
 }
 
 .dashboard-hero__subtitle {
-  margin: 0.4rem 0 0;
-  max-width: 38rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--anixi-text-secondary);
+  display: none;
 }
 
 .dashboard-hero__aside {
@@ -741,9 +737,7 @@
 }
 
 .quick-action__description {
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: #65758b;
+  display: none;
 }
 
 .dashboard-activity {

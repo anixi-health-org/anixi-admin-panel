@@ -33,23 +33,23 @@ export class LoginComponent implements OnInit, OnDestroy {
     {
       heading: 'Chronic care, made continuous',
       description:
-        'Support your Warriors between visits. Track medication adherence, mood, and vitals in one clinical dashboard.',
+        'Support your Patients between visits. Track medication adherence, mood, and vitals in one clinical dashboard.',
       caption: 'Continuous monitoring',
-      image: '/hero-care.png',
+      image: '/hero-care.webp',
     },
     {
       heading: 'Every patient, truly connected',
       description:
         'Telemedicine, shared records, and real-time insights link you to patients and their caregivers across Africa.',
       caption: 'Telemedicine ready',
-      image: '/hero-insight.png',
+      image: '/hero-insight.webp',
     },
     {
       heading: 'Care beyond the clinic',
       description:
         'Coordinate with caregivers and Ayah, our AI companion, to guide and support patients around the clock.',
       caption: 'Connected support',
-      image: '/hero-connect.png',
+      image: '/hero-connect.webp',
     },
   ];
   readonly stats: HeroStat[] = [

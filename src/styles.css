@@ -186,11 +186,7 @@ body.content-modal-open {
 }
 
 .ops-page-header__subtitle {
-  margin: 0.45rem 0 0;
-  max-width: 40rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--anixi-text-secondary);
+  display: none;
 }
 
 .ops-page-header__actions {

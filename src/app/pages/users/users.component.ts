@@ -28,6 +28,9 @@ import {
   formatWarriorCredentialsStatus,
   formatUserRoleLabel,
   formatUserTimestamp,
+  caregiverMarketListingLabel,
+  formatCaregiverTierLabel,
+  isCaregiverUser,
   isPatientUser,
   getUserDisplayName,
   getUserEmail,
@@ -79,6 +82,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   isEditingContact = false;
   canEditContact = false;
   canImportPatients = false;
+  canManageCaregiverListings = false;
   importModalVisible = false;
   contactDisplayName = '';
   contactEmail = '';
@@ -110,6 +114,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.canEditContact = this.authService.hasPermission('editUserContact');
     this.canImportPatients = this.authService.hasPermission('manageUsers');
+    this.canManageCaregiverListings = this.authService.hasPermission('manageCatalog');
     this.sub.add(
       this.route.queryParamMap.subscribe((params) => {
         const q = params.get('q');
@@ -290,7 +295,11 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   role(user: PlatformUser): string {
-    return formatUserRoleLabel(getUserRole(user));
+    const base = formatUserRoleLabel(getUserRole(user));
+    if (getUserRole(user) === 'caregiver' && String(user.caregiverTier ?? '').toLowerCase() === 'professional') {
+      return 'Caregiver (pro)';
+    }
+    return base;
   }
 
   roleClass(user: PlatformUser): string {
@@ -321,7 +330,7 @@ export class UsersComponent implements OnInit, OnDestroy {
   }
 
   detailModalTitle(user: PlatformUser): string {
-    if (isPatientUser(user)) return 'Warrior account';
+    if (isPatientUser(user)) return 'Patient account';
     if (getUserRole(user) === 'doctor') return 'Doctor account';
     if (getUserRole(user) === 'clinic_admin') return 'Clinic admin account';
     return 'Account details';
@@ -342,6 +351,29 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   isMarketplacePartner(user: PlatformUser): boolean {
     return getUserRole(user) === 'marketplace_partner';
+  }
+
+  isCaregiver(user: PlatformUser): boolean {
+    return isCaregiverUser(user);
+  }
+
+  caregiverTier(user: PlatformUser): string {
+    return formatCaregiverTierLabel(user);
+  }
+
+  caregiverListing(user: PlatformUser): string {
+    return caregiverMarketListingLabel(user);
+  }
+
+  canQueueProfessionalListing(user: PlatformUser): boolean {
+    if (!this.canManageCaregiverListings || !this.isCaregiver(user)) return false;
+    const status = String(user.marketplaceApplicationStatus ?? user.marketListing?.status ?? '').toLowerCase();
+    return status !== 'pending' && status !== 'approved';
+  }
+
+  canReviewCaregiverListing(user: PlatformUser): boolean {
+    if (!this.isCaregiver(user)) return false;
+    return String(user.marketplaceApplicationStatus ?? user.marketListing?.status ?? '').toLowerCase() === 'pending';
   }
 
   canHoldOrSuspend(user: PlatformUser): boolean {
@@ -369,6 +401,20 @@ export class UsersComponent implements OnInit, OnDestroy {
     this.isEditingContact = false;
     this.syncContactForm(user);
     this.detailModalVisible = true;
+    if (this.isCaregiver(user)) {
+      void this.refreshSelectedCaregiverDetail(user.id);
+    }
+  }
+
+  private async refreshSelectedCaregiverDetail(userId: string): Promise<void> {
+    try {
+      const detail = await this.fireStoreService.getAdminUserDetail(userId);
+      if (this.selectedUser?.id === userId) {
+        this.selectedUser = { ...this.selectedUser, ...detail } as PlatformUser;
+      }
+    } catch {
+      // List row data is enough for read-only; actions may stay disabled until retry.
+    }
   }
 
   clearSelection(): void {
@@ -429,6 +475,40 @@ export class UsersComponent implements OnInit, OnDestroy {
         'error',
         'Save failed',
         error instanceof Error ? error.message : 'Could not update contact details.',
+        ERROR_NOTIFICATION_BOX_POSITION,
+      );
+    } finally {
+      this.isUpdating = false;
+    }
+  }
+
+  openMarketplaceCaregiverReview(): void {
+    void this.router.navigate(['/marketplace-partners'], {
+      queryParams: { tab: 'applications' },
+    });
+  }
+
+  async queueProfessionalCaregiver(): Promise<void> {
+    if (!this.selectedUser || this.isUpdating || !this.canQueueProfessionalListing(this.selectedUser)) return;
+    const confirmed = window.confirm(
+      `${this.displayName(this.selectedUser)} will be marked as a professional carer and queued for Marketplace review (same flow as caregivers who opt in from their profile). Continue?`,
+    );
+    if (!confirmed) return;
+    this.isUpdating = true;
+    try {
+      const updated = await this.fireStoreService.queueProfessionalCaregiverListing(this.selectedUser.id);
+      this.selectedUser = { ...this.selectedUser, ...updated } as PlatformUser;
+      this.notification.create(
+        'success',
+        'Queued for review',
+        'Open Marketplace partners → Applications (or Caregivers) to approve the listing.',
+        SUCCESS_NOTIFICATION_BOX_POSITION,
+      );
+    } catch (error) {
+      this.notification.create(
+        'error',
+        'Action failed',
+        error instanceof Error ? error.message : 'Could not queue this caregiver.',
         ERROR_NOTIFICATION_BOX_POSITION,
       );
     } finally {

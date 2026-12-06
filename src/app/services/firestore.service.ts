@@ -518,6 +518,14 @@ export class FirestoreService {
     await this.djangoApi.patchUser(userId, patch);
   }
 
+  getAdminUserDetail(userId: string): Promise<Record<string, unknown>> {
+    return this.djangoApi.getAdminUser(userId);
+  }
+
+  queueProfessionalCaregiverListing(userId: string): Promise<Record<string, unknown>> {
+    return this.djangoApi.queueProfessionalCaregiverListing(userId);
+  }
+
   listAdminTeam() {
     return from(this.djangoApi.listAdminTeam());
   }

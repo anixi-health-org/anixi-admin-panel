@@ -64,7 +64,7 @@ export interface PremiumSubscriber {
   lastPaymentAt: string | null;
 }
 
-/** Any Warrior or practice plan, as the ops console edits it. */
+/** Any Patient or practice plan, as the ops console edits it. */
 export interface SubscriptionPlanRow extends PremiumPlan {
   audience: 'patient' | 'practice';
   rank: number;

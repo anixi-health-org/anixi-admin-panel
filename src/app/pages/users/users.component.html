@@ -33,7 +33,7 @@
           </span>
         </div>
         <p class="users-census__tile-value">{{ (patientCount$ | async) ?? '—' }}</p>
-        <p class="users-census__tile-hint">Activated Warrior accounts (signed in)</p>
+        <p class="users-census__tile-hint">Activated Patient accounts (signed in)</p>
       </button>
 
       <button
@@ -144,7 +144,7 @@
       <div class="users-filters-wrap ops-tabs">
         @if (roleFilter.value === 'patient' || roleFilter.value === 'all') {
           <p class="users-patient-scope-note">
-            Directory lists activated Warriors only. Pending clinic roster rows are under
+            Directory lists activated Patients only. Pending clinic roster rows are under
             <strong>CRM → Pending activations</strong>.
           </p>
         }
@@ -340,6 +340,16 @@
                 <dd>{{ managedClinic(selectedUser) }}</dd>
               </div>
             }
+            @if (isCaregiver(selectedUser)) {
+              <div>
+                <dt>Carer type</dt>
+                <dd>{{ caregiverTier(selectedUser) }}</dd>
+              </div>
+              <div>
+                <dt>Patient Market listing</dt>
+                <dd>{{ caregiverListing(selectedUser) }}</dd>
+              </div>
+            }
             <div>
               <dt>User ID</dt>
               <dd class="users-detail__mono">{{ selectedUser.id }}</dd>
@@ -366,6 +376,26 @@
                 (click)="markAsClinicAdmin()"
               >
                 Mark as clinic admin
+              </button>
+            }
+            @if (canQueueProfessionalListing(selectedUser)) {
+              <button
+                type="button"
+                class="ops-btn ops-btn--primary"
+                [disabled]="isUpdating"
+                (click)="queueProfessionalCaregiver()"
+              >
+                Queue as professional carer
+              </button>
+            }
+            @if (canReviewCaregiverListing(selectedUser)) {
+              <button
+                type="button"
+                class="ops-btn ops-btn--secondary"
+                [disabled]="isUpdating"
+                (click)="openMarketplaceCaregiverReview()"
+              >
+                Review in Marketplace partners
               </button>
             }
             @if (canHoldOrSuspend(selectedUser) && !isHeld(selectedUser) && !isSuspended(selectedUser)) {
@@ -402,9 +432,9 @@
 
           <p class="users-detail__note">
             @if (isPatient(selectedUser)) {
-              Warriors in this directory have app credentials. Clinic roster rows that still show
+              Patients in this directory have app credentials. Clinic roster rows that still show
               “pending activation” usually need a roster link refresh — open
-              <strong>CRM → Pending activations</strong> to confirm none remain for this Warrior ID.
+              <strong>CRM → Pending activations</strong> to confirm none remain for this Patient ID.
             } @else if (isMarketplacePartner(selectedUser)) {
               Marketplace partners run pharmacy or wellness listings on the patient market.
               Review applications and published listings under Marketplace partners.
@@ -413,6 +443,9 @@
               practicing clinicians. Use Establishments for the clinic profile.
             } @else if (isDoctor(selectedUser)) {
               Use <strong>Doctor verification</strong> for credential review and practice linkage.
+            } @else if (isCaregiver(selectedUser)) {
+              Family carers support linked patients only. Professional carers need a Marketplace review
+              before patients can find them under <strong>Marketplace partners → Caregivers</strong>.
             } @else {
               Suspensions and holds apply to product access, not clinical records.
             }

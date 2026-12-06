@@ -130,7 +130,7 @@ export class CommunityReportsComponent implements OnInit {
     return '';
   }
 
-  /** Whether the reported content is still visible to Warriors. */
+  /** Whether the reported content is still visible to Patients. */
   contentState(report: CommunityReport): string | null {
     if (report.targetType === 'comment' && report.comment) {
       return report.comment.active ? 'Visible' : 'Hidden';
@@ -217,7 +217,7 @@ export class CommunityReportsComponent implements OnInit {
       return 'The content stays as it is. Every open report on the same target is closed as dismissed.';
     }
     return report.targetType === 'comment'
-      ? 'The comment is hidden from Warriors. Every open report on this comment is closed as reviewed.'
+      ? 'The comment is hidden from Patients. Every open report on this comment is closed as reviewed.'
       : 'The post is unpublished and marked as removed. Every open report on this post is closed as reviewed.';
   }
 

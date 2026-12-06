@@ -75,7 +75,7 @@ export class ContentComponent implements OnInit, OnDestroy{
   /** Set when the latest poll failed; cleared on the next successful poll. */
   loadError: string | null = null;
   postsLoaded = false;
-  /** Pending Warrior reports from the moderation queue; null until loaded or when it fails. */
+  /** Pending Patient reports from the moderation queue; null until loaded or when it fails. */
   pendingReportCount: number | null = null;
   private destroyRef = inject(DestroyRef);
 

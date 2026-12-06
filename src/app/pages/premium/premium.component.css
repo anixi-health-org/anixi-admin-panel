@@ -47,11 +47,7 @@
 }
 
 .premium-hero__subtitle {
-  margin: 0.35rem 0 0;
-  max-width: 48rem;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--anixi-text-secondary);
+  display: none;
 }
 
 .premium-sale-badge {

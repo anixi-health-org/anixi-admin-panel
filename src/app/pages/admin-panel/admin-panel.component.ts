@@ -116,6 +116,8 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'CRM',
+    collapsible: true,
+    defaultCollapsed: true,
     items: [
       {
         name: 'Pending activations',
@@ -134,6 +136,8 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'Platform',
+    collapsible: true,
+    defaultCollapsed: true,
     items: [
       { name: 'Notifications', icon: 'bell', path: '/notifications' },
       { name: 'Analytics', icon: 'chart-column', path: '/analytics' },
@@ -143,6 +147,8 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'Governance',
+    collapsible: true,
+    defaultCollapsed: true,
     items: [
       {
         name: 'Audit Log',

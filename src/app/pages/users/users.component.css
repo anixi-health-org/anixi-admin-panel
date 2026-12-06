@@ -38,11 +38,7 @@
 }
 
 .users-hero__subtitle {
-  margin: 0.4rem 0 0;
-  max-width: 40rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--anixi-text-secondary);
+  display: none;
 }
 
 .users-hero__aside {

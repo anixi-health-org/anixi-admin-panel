@@ -114,7 +114,7 @@
                    </ul>
                 </nz-dropdown-menu>
                 <button type="button" nz-button class="menu" (click)="openReports()">
-                   Warrior reports{{ pendingReportCount ? ' (' + pendingReportCount + ' pending)' : '' }}
+                   Patient reports{{ pendingReportCount ? ' (' + pendingReportCount + ' pending)' : '' }}
                 </button>
                 <button nz-button nz-dropdown nzTrigger="click" class="menu" [nzDropdownMenu]="typeMenu">
                    Type: {{typeFilter.value}}

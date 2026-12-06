@@ -66,10 +66,7 @@
 }
 
 .detail-subtitle {
-  margin: 0.25rem 0 0.5rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: #6b7280;
+  display: none;
 }
 
 .detail-status {

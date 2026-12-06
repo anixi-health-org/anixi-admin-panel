@@ -25,7 +25,7 @@ describe('readAyahResponse', () => {
 
 describe('cleanAyahText', () => {
   it('removes markdown emphasis, headings, and em dashes', () => {
-    const raw = '**Summary**\n- **Pending:** 12,472 Warriors — most on WhatsApp\n\n\n## Next';
-    expect(cleanAyahText(raw)).toBe('Summary\n• Pending: 12,472 Warriors, most on WhatsApp\n\nNext');
+    const raw = '**Summary**\n- **Pending:** 12,472 Patients — most on WhatsApp\n\n\n## Next';
+    expect(cleanAyahText(raw)).toBe('Summary\n• Pending: 12,472 Patients, most on WhatsApp\n\nNext');
   });
 });

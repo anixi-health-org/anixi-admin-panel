@@ -21,6 +21,10 @@ export type PlatformUser = Record<string, unknown> & {
   isActivatedPatient?: boolean | null;
   isActive?: boolean | null;
   verificationStatus?: string | null;
+  caregiverTier?: string | null;
+  marketListing?: { status?: string; published?: boolean } | null;
+  marketplaceApplicationId?: string | null;
+  marketplaceApplicationStatus?: string | null;
   photoUrl?: string | null;
   photoURL?: string | null;
   createdAt?: { toDate?: () => Date } | Date | string | null;
@@ -41,6 +45,29 @@ export type UserRoleFilter =
 /** Marketplace pharmacy / wellness partners (doctor portal partner path). */
 export function isMarketplacePartnerUser(user: PlatformUser): boolean {
   return String(user.joinIntent ?? '').toLowerCase() === 'market_partner';
+}
+
+export function isCaregiverUser(user: PlatformUser): boolean {
+  return getUserRole(user) === 'caregiver';
+}
+
+export function formatCaregiverTierLabel(user: PlatformUser): string {
+  const tier = String(user.caregiverTier ?? 'family').toLowerCase();
+  return tier === 'professional' ? 'Professional carer' : 'Family / linked carer';
+}
+
+export function caregiverMarketListingLabel(user: PlatformUser): string {
+  const listing = user.marketListing;
+  if (!listing || typeof listing !== 'object') return 'Not queued for the Market';
+  const status = String((listing as { status?: string }).status ?? '').toLowerCase();
+  if (status === 'pending') return 'Pending Market review';
+  if (status === 'approved') {
+    return (listing as { published?: boolean }).published
+      ? 'Live on patient Market'
+      : 'Approved (listing hidden)';
+  }
+  if (status === 'rejected') return 'Market listing rejected';
+  return 'Not queued for the Market';
 }
 
 /** Clinic portal admins manage an establishment; they are not practicing clinicians. */
@@ -150,7 +177,7 @@ export function formatAccountStatusLabel(status?: string | null): string {
   return 'Active';
 }
 
-/** Warriors listed in the directory have completed app sign-in credentials. */
+/** Patients listed in the directory have completed app sign-in credentials. */
 export function formatWarriorCredentialsStatus(user: PlatformUser): string {
   if (user.isActivatedPatient === true) return 'Signed in (app password set)';
   if (user.isActivatedPatient === false) return 'No app password yet';

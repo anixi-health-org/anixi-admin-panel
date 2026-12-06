@@ -101,7 +101,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   sponsorOrganizations = 0;
   marketplacePartners = 0;
   communities = COMMUNITIES.length;
-  /** Pending Warrior reports in the moderation queue (null until loaded, or not permitted). */
+  /** Pending Patient reports in the moderation queue (null until loaded, or not permitted). */
   pendingReports: number | null = null;
 
   attentionItems: AttentionItem[] = [];
@@ -232,7 +232,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
   }
 
-  /** Count what Warriors reported (posts, comments, people) from the moderation queue. */
+  /** Count what Patients reported (posts, comments, people) from the moderation queue. */
   async loadPendingReports(): Promise<void> {
     if (!this.authService.hasPermission('manageContent')) return;
     try {
@@ -255,7 +255,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       {
         id: 'community-reports',
         title: `${count}${count >= 200 ? '+' : ''} community report${count === 1 ? '' : 's'} awaiting review`,
-        detail: 'Warriors reported posts, comments, or people. Review and remove or dismiss.',
+        detail: 'Patients reported posts, comments, or people. Review and remove or dismiss.',
         tone: 'red',
         route: ['/content/reports'],
       },
@@ -473,7 +473,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         id: 'patients',
         label: 'Total patients',
         value: this.totalPatients,
-        hint: 'Registered Warrior accounts on Anixi',
+        hint: 'Registered Patient accounts on Anixi',
         icon: 'users',
         route: '/users',
         queryParams: { role: 'patient' },

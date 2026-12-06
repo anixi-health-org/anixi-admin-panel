@@ -660,8 +660,8 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
     const org = this.selectedOrg;
     if (!org || !this.canManage || next === org.status) return;
     const explain: Record<SponsorOrganizationStatus, string> = {
-      active: `${org.name} will be active again. Warriors will see this partner’s programmes and benefits on the patient app.`,
-      suspended: `${org.name} will be suspended on the patient app. Warriors will not see their programmes or benefits until you set the organisation back to active.`,
+      active: `${org.name} will be active again. Patients will see this partner’s programmes and benefits on the patient app.`,
+      suspended: `${org.name} will be suspended on the patient app. Patients will not see their programmes or benefits until you set the organisation back to active.`,
       offboarded: `${org.name} will be offboarded. Their team loses access to the partner portal. Use this when the partnership has ended.`,
     };
     this.modal.confirm({
@@ -774,9 +774,9 @@ export class CorporatesInsurancesComponent implements OnInit, OnDestroy {
 
   confirmProgrammeAction(programme: SponsorProgrammeRow, action: ProgrammeAction): void {
     const content: Record<ProgrammeAction, string> = {
-      activate: `${programme.name} goes live for ${programme.organizationName}. Warriors can join it straight away, and anyone already on the eligibility list is matched.`,
+      activate: `${programme.name} goes live for ${programme.organizationName}. Patients can join it straight away, and anyone already on the eligibility list is matched.`,
       return: `${programme.name} goes back to ${programme.organizationName} as a draft so they can make changes and submit it again.`,
-      close: `Closing ${programme.name} ends the programme for every Warrior enrolled in it. All their enrolments end today and their sponsored benefits stop. This cannot be undone.`,
+      close: `Closing ${programme.name} ends the programme for every Patient enrolled in it. All their enrolments end today and their sponsored benefits stop. This cannot be undone.`,
     };
     this.modal.confirm({
       nzTitle: `${this.actionLabel(action)}?`,

@@ -60,7 +60,7 @@
         @if (!plan?.onSale) {
           <div class="premium-banner premium-banner--info" role="status">
             <strong>Premium is off sale.</strong>
-            Warriors are not charged and paid features stay open until you set a price and put the plan on sale.
+            Patients are not charged and paid features stay open until you set a price and put the plan on sale.
           </div>
         } @else {
           <div class="premium-banner premium-banner--live" role="status">
@@ -107,7 +107,7 @@
             <div>
               <h3 class="premium-paid-block__title">Paid features</h3>
               <p class="premium-paid-block__intro">
-                {{ selectedCount }} of {{ totalFeatureOptions }} require Premium. Warriors must upgrade to use ticked items when the plan is on
+                {{ selectedCount }} of {{ totalFeatureOptions }} require Premium. Patients must upgrade to use ticked items when the plan is on
                 sale. Reminders, records, appointments, doctor messaging, and crisis help always stay free.
               </p>
             </div>
@@ -147,7 +147,7 @@
                 [(ngModel)]="draft.freeDailyMessages"
                 [disabled]="!canManage"
               />
-              <span class="ops-field__hint">Resets daily at midnight in the Warrior’s timezone.</span>
+              <span class="ops-field__hint">Resets daily at midnight in the Patient’s timezone.</span>
             </label>
           }
         </div>
@@ -203,14 +203,14 @@
       } @else if (!isLoadingSubscribers && subscribers.length === 0) {
         <div class="ops-empty">
           <p class="ops-empty__title">No subscribers yet</p>
-          <p class="ops-empty__text">Warriors who subscribe to Premium appear here.</p>
+          <p class="ops-empty__text">Patients who subscribe to Premium appear here.</p>
         </div>
       } @else {
         <div class="users-table-wrap">
           <table class="users-table">
             <thead>
               <tr>
-                <th>Warrior</th>
+                <th>Patient</th>
                 <th>Status</th>
                 <th>Plan</th>
                 <th>Paid through</th>
