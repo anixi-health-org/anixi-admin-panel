@@ -949,6 +949,21 @@ export class DjangoApiService {
     return this.request<EmployerClinicLink[]>('/api/v1/occupational/admin/site-links/');
   }
 
+  getBillingMargin() {
+    return this.request<import('../models/premium').MarginReport>('/api/v1/subscriptions/admin/billing/margin/');
+  }
+
+  getBillingFunnel() {
+    return this.request<import('../models/premium').FunnelReport>('/api/v1/subscriptions/admin/billing/funnel/');
+  }
+
+  grantLaunchPremium(days: number) {
+    return this.request<{ granted: number; skipped: number; until: string | null; days: number }>(
+      '/api/v1/subscriptions/admin/billing/launch-grant/',
+      { method: 'POST', body: JSON.stringify({ days }) },
+    );
+  }
+
   listPremiumSubscribers(params: { status?: string; q?: string; page?: number; pageSize?: number }) {
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {

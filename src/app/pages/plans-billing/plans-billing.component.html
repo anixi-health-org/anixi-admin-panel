@@ -4,11 +4,36 @@
       <p class="ops-page-header__eyebrow">Platform</p>
       <h1 class="ops-page-header__title">Plans and billing</h1>
       <p class="ops-page-header__subtitle">
-        Plus and practice prices, which practice is on which plan, Plus gift seats, and invoices practices asked
-        for. Practices cannot change their own plan.
+        Patient plans, and the plans for clinics and hospitals. A paid plan needs a price before it can go on sale.
+        Practices cannot change their own plan.
       </p>
     </div>
   </header>
+
+  <nav class="plans-tabs" aria-label="Who the plans are for">
+    <div class="plans-tablist" role="tablist">
+      <button
+        type="button"
+        class="plans-tab"
+        role="tab"
+        [class.plans-tab--active]="tab === 'patients'"
+        [attr.aria-selected]="tab === 'patients'"
+        (click)="setTab('patients')"
+      >
+        Patients
+      </button>
+      <button
+        type="button"
+        class="plans-tab"
+        role="tab"
+        [class.plans-tab--active]="tab === 'clinics'"
+        [attr.aria-selected]="tab === 'clinics'"
+        (click)="setTab('clinics')"
+      >
+        Clinics / Hospitals
+      </button>
+    </div>
+  </nav>
 
   @if (error) {
     <p class="ops-flash ops-flash--error" role="alert">{{ error }}</p>
@@ -22,74 +47,63 @@
 
   @if (loading) {
     <p class="plans-muted">Loading…</p>
+  } @else if (tab === 'patients') {
+    <app-premium [embedded]="true" />
   } @else {
-    <section class="ops-panel plans-section">
-      <div class="ops-panel__header">
-        <div>
-          <p class="ops-section-label">Catalog</p>
-          <h2 class="ops-panel__title">Plan prices</h2>
+    <section class="ops-panel plans-section" aria-label="Practice plans">
+      <div class="ops-panel__header plans-plan-tabs">
+        <div class="plan-tablist" role="tablist" aria-label="Practice plan">
+          @for (plan of clinicPlans; track plan.code) {
+            <button
+              type="button"
+              class="plan-tab"
+              role="tab"
+              [class.plan-tab--active]="selectedClinicPlan?.code === plan.code"
+              [attr.aria-selected]="selectedClinicPlan?.code === plan.code"
+              (click)="clinicPlanCode = plan.code"
+            >
+              {{ plan.name }}
+            </button>
+          }
         </div>
       </div>
-      <div class="ops-panel__body plans-scroll">
-        <p class="plans-muted">
-          Premium features are edited on the Anixi Premium page. A paid plan needs a price before it can go on sale.
-        </p>
-        <table class="plans-table">
-          <thead>
-            <tr>
-              <th>Plan</th>
-              <th>For</th>
-              <th>Monthly (R)</th>
-              <th>Yearly (R)</th>
-              <th>Plus storage (GB)</th>
-              <th>On sale</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (plan of plans; track plan.code) {
-              <tr>
-                <td>
-                  <strong>{{ plan.name }}</strong>
-                  <span class="plans-code">{{ plan.code }}</span>
-                </td>
-                <td>{{ audienceLabel(plan) }}</td>
-                <td>
-                  <input class="ops-input plans-num" inputmode="decimal" [attr.aria-label]="plan.name + ' monthly price'"
-                    [(ngModel)]="planDrafts[plan.code].monthlyRands" [disabled]="!canManage" />
-                  @if (priceError(planDrafts[plan.code].monthlyRands); as msg) {
-                    <span class="ops-field__error">{{ msg }}</span>
-                  }
-                </td>
-                <td>
-                  <input class="ops-input plans-num" inputmode="decimal" [attr.aria-label]="plan.name + ' yearly price'"
-                    [(ngModel)]="planDrafts[plan.code].yearlyRands" [disabled]="!canManage" />
-                  @if (priceError(planDrafts[plan.code].yearlyRands); as msg) {
-                    <span class="ops-field__error">{{ msg }}</span>
-                  }
-                </td>
-                <td>
-                  @if (plan.audience === 'patient' && plan.rank === 2) {
-                    <input class="ops-input plans-num" inputmode="decimal" aria-label="Plus storage in GB"
-                      [(ngModel)]="planDrafts[plan.code].storageGb" [disabled]="!canManage" />
-                  } @else {
-                    <span class="plans-muted">-</span>
-                  }
-                </td>
-                <td>
-                  <input type="checkbox" [attr.aria-label]="plan.name + ' on sale'"
-                    [(ngModel)]="planDrafts[plan.code].isActive" [disabled]="!canManage" />
-                </td>
-                <td>
-                  <button type="button" class="ops-btn ops-btn--primary" (click)="savePlan(plan)"
-                    [disabled]="!canManage || planHasError(plan.code) || saving === 'plan:' + plan.code">
-                    Save
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div class="ops-panel__body">
+        @if (selectedClinicPlan; as plan) {
+          <p class="plans-muted">{{ plan.description }}</p>
+          <div class="plans-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">Monthly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [attr.aria-label]="plan.name + ' monthly price'"
+                [(ngModel)]="planDrafts[plan.code].monthlyRands" [disabled]="!canManage" />
+              @if (priceError(planDrafts[plan.code].monthlyRands); as msg) {
+                <span class="ops-field__error">{{ msg }}</span>
+              }
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Yearly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [attr.aria-label]="plan.name + ' yearly price'"
+                [(ngModel)]="planDrafts[plan.code].yearlyRands" [disabled]="!canManage" />
+              @if (priceError(planDrafts[plan.code].yearlyRands); as msg) {
+                <span class="ops-field__error">{{ msg }}</span>
+              }
+            </label>
+          </div>
+          <label class="plans-sale">
+            <input type="checkbox" [attr.aria-label]="plan.name + ' on sale'"
+              [(ngModel)]="planDrafts[plan.code].isActive" [disabled]="!canManage" />
+            <span>On sale</span>
+          </label>
+          @if (canManage) {
+            <div class="plans-actions">
+              <button type="button" class="ops-btn ops-btn--primary" (click)="savePlan(plan)"
+                [disabled]="planHasError(plan.code) || saving === 'plan:' + plan.code">
+                Save {{ plan.name }}
+              </button>
+            </div>
+          }
+        } @else {
+          <p class="plans-muted">No clinic or hospital plans yet.</p>
+        }
       </div>
     </section>
 
@@ -97,7 +111,7 @@
       <div class="ops-panel__header">
         <div>
           <p class="ops-section-label">Practices</p>
-          <h2 class="ops-panel__title">Practice plans and Plus gift seats</h2>
+          <h2 class="ops-panel__title">Which clinic or hospital is on which plan</h2>
         </div>
       </div>
       <div class="ops-panel__body plans-scroll">

@@ -1,4 +1,5 @@
-<div class="ops-page premium-page">
+<div class="ops-page premium-page" [class.premium-page--embedded]="embedded">
+  @if (!embedded) {
   <header class="premium-hero">
     <div class="premium-hero__title-row">
       <div class="premium-hero__identity">
@@ -12,9 +13,10 @@
       }
     </div>
     <p class="premium-hero__subtitle">
-      Prices, paid features, and subscribers. Checkout runs through PayFast.
+      Prices, paid features, and subscribers. Card checkout runs through Manza. iOS uses the App Store.
     </p>
   </header>
+  }
 
   <section class="premium-stats" aria-label="Subscription summary">
     <article class="premium-stat premium-stat--featured">
@@ -44,14 +46,111 @@
     </article>
   </section>
 
-  <section class="premium-card premium-plan">
-    <div class="premium-card__header">
-      <div>
-        <p class="ops-section-label">Catalog</p>
-        <h2 class="premium-card__title">Plan &amp; pricing</h2>
+  <section class="premium-card" aria-label="Warrior plans">
+    <div class="premium-card__header premium-plan-tabs">
+      <div class="plan-tablist" role="tablist" aria-label="Warrior plan">
+        <button type="button" class="plan-tab" role="tab" [class.plan-tab--active]="planTab === 'free'" [attr.aria-selected]="planTab === 'free'" (click)="planTab = 'free'">Free</button>
+        <button type="button" class="plan-tab" role="tab" [class.plan-tab--active]="planTab === 'plus'" [attr.aria-selected]="planTab === 'plus'" (click)="planTab = 'plus'">Plus</button>
+        <button type="button" class="plan-tab" role="tab" [class.plan-tab--active]="planTab === 'premium'" [attr.aria-selected]="planTab === 'premium'" (click)="planTab = 'premium'">Premium</button>
       </div>
     </div>
     <div class="premium-card__body">
+    @if (planTab === 'free' && draft) {
+        <p class="premium-muted">R0. Every Warrior starts here. This plan is not sold.</p>
+        <ul class="premium-free-list">
+          <li>Medical records</li>
+          <li>Bookings</li>
+          <li>Messages with their doctor</li>
+          <li>Crisis help</li>
+          <li>Medication reminders</li>
+          <li>{{ draft.freeDailyMessages || '20' }} messages to Ayah a day</li>
+          <li>{{ draft.freeStorageGb ? draft.freeStorageGb + ' GB of documents' : 'The platform document storage' }}</li>
+        </ul>
+        <div class="premium-grid">
+          <label class="ops-field">
+            <span class="ops-field__label">Ayah messages a day</span>
+            <input class="ops-input" inputmode="numeric" [(ngModel)]="draft.freeDailyMessages" [disabled]="!canManage" />
+          </label>
+          <label class="ops-field">
+            <span class="ops-field__label">Document storage (GB)</span>
+            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.freeStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+          </label>
+        </div>
+        @if (canManage) {
+          <div class="premium-actions">
+            <button type="button" class="premium-btn premium-btn--secondary" [disabled]="isSaving" (click)="save()">
+              Save Free
+            </button>
+          </div>
+        }
+    }
+
+    @if (planTab === 'plus' && plusDraft) {
+        <p class="premium-muted">{{ yearlySaving(plusDraft) }}</p>
+        <section class="premium-section" aria-label="Plus price">
+          <h3 class="premium-section__title">Price</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">Monthly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="plusDraft.monthlyRands" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Yearly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="plusDraft.yearlyRands" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Highlight</span>
+              <input class="ops-input" [(ngModel)]="plusDraft.highlight" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Fair use messages a month</span>
+              <input class="ops-input" inputmode="numeric" [(ngModel)]="plusDraft.fairUse" [disabled]="!canManage" />
+            </label>
+          </div>
+        </section>
+        <section class="premium-section" aria-label="Plus allowance">
+          <h3 class="premium-section__title">Allowance</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">Document storage (GB)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="plusDraft.plusStorageGb" [disabled]="!canManage" />
+            </label>
+          </div>
+        </section>
+        <section class="premium-section" aria-label="Plus store products">
+          <h3 class="premium-section__title">Store products</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">App Store monthly</span>
+              <input class="ops-input" [(ngModel)]="plusDraft.iosMonthly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">App Store yearly</span>
+              <input class="ops-input" [(ngModel)]="plusDraft.iosYearly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Play monthly</span>
+              <input class="ops-input" [(ngModel)]="plusDraft.androidMonthly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Play yearly</span>
+              <input class="ops-input" [(ngModel)]="plusDraft.androidYearly" [disabled]="!canManage" />
+            </label>
+          </div>
+        </section>
+        @if (canManage) {
+          <div class="premium-actions">
+            <button type="button" class="premium-btn premium-btn--secondary" [disabled]="isSaving" (click)="savePlus()">
+              Save Plus
+            </button>
+          </div>
+        }
+    }
+    @if (planTab === 'plus' && !plusDraft) {
+      <p class="premium-muted">Plus is not in the catalogue yet.</p>
+    }
+
+    @if (planTab === 'premium') {
       @if (planError) {
         <p class="ops-field__error" role="alert">{{ planError }}</p>
       } @else if (isLoadingPlan || !draft) {
@@ -69,38 +168,86 @@
           </div>
         }
 
-        <div class="premium-grid">
-          <label class="ops-field">
-            <span class="ops-field__label">Name</span>
-            <input class="ops-input" [(ngModel)]="draft.name" [disabled]="!canManage" maxlength="80" />
-          </label>
-          <label class="ops-field">
-            <span class="ops-field__label">Short description</span>
-            <input class="ops-input" [(ngModel)]="draft.description" [disabled]="!canManage" maxlength="255" />
-          </label>
-          <label class="ops-field">
-            <span class="ops-field__label">Monthly price (rand)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.monthlyRands)" />
-            @if (priceError(draft.monthlyRands); as message) {
-              <span class="ops-field__error" role="alert">{{ message }}</span>
-            }
-          </label>
-          <label class="ops-field">
-            <span class="ops-field__label">Yearly price (rand)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.yearlyRands)" />
-            @if (priceError(draft.yearlyRands); as message) {
-              <span class="ops-field__error" role="alert">{{ message }}</span>
-            }
-          </label>
-          <label class="ops-field">
-            <span class="ops-field__label">Free document storage (GB)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.freeStorageGb" [disabled]="!canManage" placeholder="Platform default" />
-          </label>
-          <label class="ops-field">
-            <span class="ops-field__label">Premium document storage (GB)</span>
-            <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.premiumStorageGb" [disabled]="!canManage" placeholder="Platform default" />
-          </label>
-        </div>
+        <section class="premium-section" aria-label="Premium price">
+          <h3 class="premium-section__title">Price</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">Name</span>
+              <input class="ops-input" [(ngModel)]="draft.name" [disabled]="!canManage" maxlength="80" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Short description</span>
+              <input class="ops-input" [(ngModel)]="draft.description" [disabled]="!canManage" maxlength="255" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Monthly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.monthlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.monthlyRands)" />
+              @if (priceError(draft.monthlyRands); as message) {
+                <span class="ops-field__error" role="alert">{{ message }}</span>
+              }
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Yearly price (rand)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.yearlyRands" [disabled]="!canManage" placeholder="Not offered" [attr.aria-invalid]="!!priceError(draft.yearlyRands)" />
+              @if (priceError(draft.yearlyRands); as message) {
+                <span class="ops-field__error" role="alert">{{ message }}</span>
+              }
+              @if (yearlySaving(draft)) {
+                <span class="ops-field__hint">{{ yearlySaving(draft) }}</span>
+              }
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Highlight</span>
+              <input class="ops-input" [(ngModel)]="draft.highlight" [disabled]="!canManage" maxlength="40" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Trial days</span>
+              <input class="ops-input" inputmode="numeric" [(ngModel)]="draft.trialDays" [disabled]="!canManage" />
+            </label>
+          </div>
+        </section>
+        <section class="premium-section" aria-label="Premium allowance">
+          <h3 class="premium-section__title">Allowance</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">Voice minutes</span>
+              <input class="ops-input" inputmode="numeric" [(ngModel)]="draft.voiceMinutes" [disabled]="!canManage" placeholder="Blank means unlimited" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Face to face minutes</span>
+              <input class="ops-input" inputmode="numeric" [(ngModel)]="draft.avatarMinutes" [disabled]="!canManage" placeholder="Blank means unlimited" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Fair use messages a month</span>
+              <input class="ops-input" inputmode="numeric" [(ngModel)]="draft.fairUse" [disabled]="!canManage" placeholder="Logged only" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Document storage (GB)</span>
+              <input class="ops-input" inputmode="decimal" [(ngModel)]="draft.premiumStorageGb" [disabled]="!canManage" placeholder="Platform default" />
+            </label>
+          </div>
+        </section>
+        <section class="premium-section" aria-label="Premium store products">
+          <h3 class="premium-section__title">Store products</h3>
+          <div class="premium-grid">
+            <label class="ops-field">
+              <span class="ops-field__label">App Store monthly</span>
+              <input class="ops-input" [(ngModel)]="draft.iosMonthly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">App Store yearly</span>
+              <input class="ops-input" [(ngModel)]="draft.iosYearly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Play monthly</span>
+              <input class="ops-input" [(ngModel)]="draft.androidMonthly" [disabled]="!canManage" />
+            </label>
+            <label class="ops-field">
+              <span class="ops-field__label">Play yearly</span>
+              <input class="ops-input" [(ngModel)]="draft.androidYearly" [disabled]="!canManage" />
+            </label>
+          </div>
+        </section>
 
         <div class="premium-paid-block">
           <div class="premium-paid-block__head">
@@ -138,18 +285,6 @@
             }
           </div>
 
-          @if (draft.features.ayah_unlimited_chat) {
-            <label class="ops-field premium-daily">
-              <span class="ops-field__label">Free messages to Ayah per day (non‑Premium)</span>
-              <input
-                class="ops-input"
-                inputmode="numeric"
-                [(ngModel)]="draft.freeDailyMessages"
-                [disabled]="!canManage"
-              />
-              <span class="ops-field__hint">Resets daily at midnight in the Patient’s timezone.</span>
-            </label>
-          }
         </div>
 
         @if (canManage) {
@@ -165,7 +300,7 @@
               <button
                 type="button"
                 class="premium-btn premium-btn--primary"
-                [disabled]="isSaving || !draftReadyForSale"
+                [disabled]="isSaving || !draftReadyForSale || !goLiveReady"
                 (click)="save(true)"
               >
                 Put on sale
@@ -174,8 +309,79 @@
           </div>
         }
       }
+    }
     </div>
   </section>
+
+  <div class="premium-ops">
+  @if (goLive) {
+    <section class="premium-card" aria-label="Go-live checklist">
+      <div class="premium-card__body">
+        <h2 class="premium-card__title">Go-live checklist</h2>
+        <ul>
+          <li>{{ goLive.priced ? 'Prices are set' : 'Set a monthly and a yearly price' }}</li>
+          <li>{{ goLive.storeIos ? 'App Store products are filled' : 'Fill both App Store product ids' }}</li>
+          <li>{{ goLive.storeAndroid ? 'Play products are filled' : 'Fill both Play product ids' }}</li>
+          <li>{{ goLive.manza ? 'Manza keys are present' : 'Manza keys are missing on the server' }}</li>
+          <li>{{ goLive.marginOk ? 'Margin is under the target' : 'Margin is over the target' }}</li>
+        </ul>
+      </div>
+    </section>
+  }
+
+  @if (margin) {
+    <section class="premium-card" aria-label="Margin guardrail">
+      <div class="premium-card__body">
+        <h2 class="premium-card__title">Margin guardrail</h2>
+        <p class="premium-muted">Target {{ margin.targetPercent }}% of net price. Last month's usage cost.</p>
+        @for (row of margin.plans; track row.code) {
+          <p>
+            {{ row.name }}: {{ row.payingWarriors }} paying, cost {{ rands(row.averageCostCents) }},
+            net {{ rands(row.netPriceCents) }}
+            @if (row.costSharePercent != null) {
+              ({{ row.costSharePercent }}%)
+            }
+            @if (row.overTarget) {
+              — over target
+            }
+          </p>
+        }
+        @if (margin.plans.length === 0) {
+          <p class="premium-muted">No paying Warriors yet.</p>
+        }
+      </div>
+    </section>
+  }
+
+  @if (funnel) {
+    <section class="premium-card" aria-label="Billing funnel">
+      <div class="premium-card__body">
+        <h2 class="premium-card__title">Funnel</h2>
+        @for (row of funnel.totals; track row.event) {
+          <p>{{ row.event }}: {{ row.count }}</p>
+        }
+        @if (funnel.totals.length === 0) {
+          <p class="premium-muted">No billing events yet.</p>
+        }
+      </div>
+    </section>
+  }
+
+  @if (canManage) {
+    <section class="premium-card" aria-label="Launch grant">
+      <div class="premium-card__body">
+        <h2 class="premium-card__title">Launch grant</h2>
+        <label class="ops-field">
+          <span class="ops-field__label">Days of Premium for current Warriors</span>
+          <input class="ops-input" [(ngModel)]="launchDays" [disabled]="isGranting" />
+        </label>
+        <button type="button" class="premium-btn premium-btn--primary" [disabled]="isGranting" (click)="grantLaunch()">
+          Grant launch Premium
+        </button>
+      </div>
+    </section>
+  }
+  </div>
 
   <section class="premium-card premium-subscribers">
     <div class="premium-card__header premium-subs-header">

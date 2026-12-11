@@ -81,3 +81,6 @@ docs/
 *.key
 google-services.json
 GoogleService-Info.plist
+
+# tday.com local demo notes (machine-local, never commit)
+.tday/

@@ -21,7 +21,6 @@ import { AuditLogComponent } from './audit-log/audit-log.component';
 import { TeamAccessComponent } from './team-access/team-access.component';
 import { PendingActivationsComponent } from './pending-activations/pending-activations.component';
 import { InviteTrackingComponent } from './invite-tracking/invite-tracking.component';
-import { PremiumComponent } from './premium/premium.component';
 import { PlansBillingComponent } from './plans-billing/plans-billing.component';
 import { SecurityComponent } from './security/security.component';
 import { OrdersComponent } from './orders/orders.component';
@@ -131,8 +130,8 @@ const routes: Routes = [
       },
       {
         path: 'premium',
-        component: PremiumComponent,
-        canActivate: [adminPermissionGuard('manageUsers')],
+        redirectTo: 'plans-billing',
+        pathMatch: 'full',
       },
       {
         path: 'plans-billing',

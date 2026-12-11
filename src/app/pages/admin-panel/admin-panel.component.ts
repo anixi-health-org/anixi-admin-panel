@@ -58,12 +58,6 @@ const navGroups: NavGroup[] = [
         permissions: ['manageUsers'],
       },
       {
-        name: 'Anixi Premium',
-        icon: 'receipt',
-        path: '/premium',
-        permissions: ['manageUsers'],
-      },
-      {
         name: 'Plans and billing',
         icon: 'receipt',
         path: '/plans-billing',

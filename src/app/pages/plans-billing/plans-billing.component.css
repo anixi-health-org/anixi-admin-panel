@@ -3,6 +3,48 @@
   margin-inline: auto;
 }
 
+.plans-tabs {
+  margin: 0 0 1.25rem;
+}
+
+.plans-tablist {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.28rem;
+  border: 1px solid #c5d1c8;
+  border-radius: 14px;
+  background: #e7eee8;
+  box-shadow: inset 0 1px 2px rgba(28, 38, 33, 0.06);
+}
+
+.plans-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4d5e56;
+  cursor: pointer;
+}
+
+.plans-tab:hover:not(.plans-tab--active) {
+  background: rgba(255, 255, 255, 0.5);
+  color: #1c2621;
+}
+
+.plans-tab--active {
+  background: #425950;
+  border-color: #425950;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(28, 38, 33, 0.18);
+}
+
+.plans-tab:focus-visible {
+  outline: 2px solid #425950;
+  outline-offset: 2px;
+}
+
 .plans-section {
   margin-bottom: 1.25rem;
 }
@@ -57,4 +99,83 @@
 
 .plans-search .ops-input {
   min-width: 16rem;
+}
+
+.ops-panel__header.plans-plan-tabs {
+  padding: 0;
+  border-bottom: 0;
+  background: #eef3ef;
+}
+
+.plan-tablist {
+  display: flex;
+  width: 100%;
+}
+
+.plan-tab {
+  flex: 1;
+  border: 0;
+  border-right: 1px solid #d5dfd8;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  border-radius: 0;
+  padding: 0.85rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #5c6b63;
+  cursor: pointer;
+}
+
+.plan-tab:last-child {
+  border-right: 0;
+}
+
+.plan-tab:hover:not(.plan-tab--active) {
+  background: rgba(255, 255, 255, 0.55);
+  color: #1c2621;
+}
+
+.plan-tab--active {
+  background: #fff;
+  color: #24352c;
+  border-bottom-color: #425950;
+  font-weight: 700;
+}
+
+.plan-tab:focus-visible {
+  outline: 2px solid #425950;
+  outline-offset: -2px;
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem 1.25rem;
+  align-items: start;
+}
+
+.plans-grid .ops-field {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .plans-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.plans-sale {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.plans-actions {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(28, 38, 33, 0.08);
 }

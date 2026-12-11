@@ -23,6 +23,17 @@ export interface PremiumPlan {
   freeStorageBytes: number | null;
   premiumStorageBytes: number | null;
   freeDailyAyahMessages: number;
+  voiceMinutes: number | null;
+  avatarMinutes: number | null;
+  fairUseMessagesMonth: number | null;
+  trialDays: number;
+  iosProductMonthly: string;
+  iosProductYearly: string;
+  androidProductMonthly: string;
+  androidProductYearly: string;
+  launchGrantDays: number;
+  highlight: string;
+  plusStorageBytes?: number | null;
   isActive: boolean;
   onSale: boolean;
 }
@@ -34,8 +45,19 @@ export interface PremiumPlanUpdate {
   monthlyPriceCents: number | null;
   yearlyPriceCents: number | null;
   freeStorageBytes: number | null;
+  plusStorageBytes: number | null;
   premiumStorageBytes: number | null;
   freeDailyAyahMessages: number;
+  voiceMinutes: number | null;
+  avatarMinutes: number | null;
+  fairUseMessagesMonth: number | null;
+  trialDays: number;
+  iosProductMonthly: string;
+  iosProductYearly: string;
+  androidProductMonthly: string;
+  androidProductYearly: string;
+  launchGrantDays: number;
+  highlight: string;
   isActive: boolean;
 }
 
@@ -54,7 +76,7 @@ export interface PremiumSubscriber {
   email: string;
   status: 'pending' | 'active' | 'cancelled' | 'expired' | 'failed';
   interval: 'monthly' | 'yearly';
-  provider: 'payfast' | 'app_store' | 'google_play' | 'grant';
+  provider: 'payfast' | 'manza' | 'app_store' | 'google_play' | 'grant';
   amountCents: number;
   currency: string;
   startedAt: string | null;
@@ -71,9 +93,41 @@ export interface SubscriptionPlanRow extends PremiumPlan {
   plusStorageBytes: number | null;
 }
 
+export interface GoLiveCheck {
+  priced: boolean;
+  storeIos: boolean;
+  storeAndroid: boolean;
+  manza: boolean;
+  marginOk: boolean;
+  ready: boolean;
+}
+
 export interface PlanCatalog {
   plans: SubscriptionPlanRow[];
   features: { key: PremiumFeatureKey; label: string }[];
+  goLive?: Record<string, GoLiveCheck>;
+}
+
+export interface MarginPlanRow {
+  code: string;
+  name: string;
+  payingWarriors: number;
+  averageCostCents: number;
+  netPriceCents: number;
+  costSharePercent: number | null;
+  overTarget: boolean;
+}
+
+export interface MarginReport {
+  targetPercent: number;
+  overTarget: boolean;
+  manzaConfigured: boolean;
+  plans: MarginPlanRow[];
+}
+
+export interface FunnelReport {
+  totals: { event: string; count: number }[];
+  byTrigger: { event: string; trigger: string; count: number }[];
 }
 
 export interface PracticeCommercialRow {

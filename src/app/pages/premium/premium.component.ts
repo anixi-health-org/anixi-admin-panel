@@ -1,11 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import { ERROR_NOTIFICATION_BOX_POSITION, SUCCESS_NOTIFICATION_BOX_POSITION } from '../../../../const';
 import {
+  FunnelReport,
+  GoLiveCheck,
+  MarginReport,
   PremiumFeatureKey,
   PremiumPlan,
   PremiumSubscriber,
   PremiumSummary,
+  SubscriptionPlanRow,
 } from '../../models/premium';
 import { AuthService } from '../../services/auth.service';
 import { DjangoApiService } from '../../services/django-api.service';
@@ -20,6 +24,17 @@ type PlanDraft = {
   freeStorageGb: string;
   premiumStorageGb: string;
   freeDailyMessages: string;
+  plusStorageGb: string;
+  voiceMinutes: string;
+  avatarMinutes: string;
+  fairUse: string;
+  trialDays: string;
+  highlight: string;
+  launchGrantDays: string;
+  iosMonthly: string;
+  iosYearly: string;
+  androidMonthly: string;
+  androidYearly: string;
   features: Record<PremiumFeatureKey, boolean>;
 };
 
@@ -99,6 +114,7 @@ const PROVIDER_LABELS: Record<PremiumSubscriber['provider'], string> = {
   app_store: 'App Store',
   google_play: 'Google Play',
   grant: 'Granted',
+  manza: 'Manza',
 };
 
 /** Rand amount: whole number, optional 1-2 decimals with a dot or comma, no thousands separators. */
@@ -111,8 +127,18 @@ const PRICE_PATTERN = /^\d+([.,]\d{1,2})?$/;
   styleUrl: './premium.component.css',
 })
 export class PremiumComponent implements OnInit {
+  /** Hides the page title when this editor sits inside Plans and billing. */
+  @Input() embedded = false;
+  planTab: 'free' | 'plus' | 'premium' = 'free';
   plan: PremiumPlan | null = null;
   draft: PlanDraft | null = null;
+  plusPlan: SubscriptionPlanRow | null = null;
+  plusDraft: PlanDraft | null = null;
+  goLive: GoLiveCheck | null = null;
+  margin: MarginReport | null = null;
+  funnel: FunnelReport | null = null;
+  launchDays = '30';
+  isGranting = false;
   summary: PremiumSummary | null = null;
   subscribers: PremiumSubscriber[] = [];
   total = 0;
@@ -141,14 +167,20 @@ export class PremiumComponent implements OnInit {
     this.canManage = this.authService.hasPermission('manageUsers');
     void this.loadPlan();
     void this.loadSubscribers();
+    void this.loadOps();
   }
 
   async loadPlan(): Promise<void> {
     this.isLoadingPlan = true;
     this.planError = null;
     try {
-      this.plan = await this.djangoApi.getPremiumPlan();
-      this.draft = this.toDraft(this.plan);
+      const catalog = await this.djangoApi.listPlans();
+      this.goLive = catalog.goLive?.['warrior_premium'] ?? null;
+      this.plusPlan = catalog.plans.find((row) => row.code === 'warrior_plus') ?? null;
+      this.plusDraft = this.plusPlan ? this.toDraft(this.plusPlan) : null;
+      this.plan = catalog.plans.find((row) => row.code === 'warrior_premium') ?? (await this.djangoApi.getPremiumPlan());
+      this.draft = this.plan ? this.toDraft(this.plan) : null;
+      if (this.plan?.launchGrantDays) this.launchDays = String(this.plan.launchGrantDays);
     } catch (err) {
       this.planError = err instanceof Error ? err.message : 'Could not load the Premium plan.';
     } finally {
@@ -185,6 +217,17 @@ export class PremiumComponent implements OnInit {
       freeStorageGb: plan.freeStorageBytes != null ? String(+(plan.freeStorageBytes / GB).toFixed(2)) : '',
       premiumStorageGb: plan.premiumStorageBytes != null ? String(+(plan.premiumStorageBytes / GB).toFixed(2)) : '',
       freeDailyMessages: String(plan.freeDailyAyahMessages ?? 20),
+      plusStorageGb: plan.plusStorageBytes != null ? String(+(plan.plusStorageBytes / GB).toFixed(2)) : '',
+      voiceMinutes: plan.voiceMinutes != null ? String(plan.voiceMinutes) : '',
+      avatarMinutes: plan.avatarMinutes != null ? String(plan.avatarMinutes) : '',
+      fairUse: plan.fairUseMessagesMonth != null ? String(plan.fairUseMessagesMonth) : '',
+      trialDays: String(plan.trialDays ?? 0),
+      highlight: plan.highlight ?? '',
+      launchGrantDays: String(plan.launchGrantDays ?? 30),
+      iosMonthly: plan.iosProductMonthly ?? '',
+      iosYearly: plan.iosProductYearly ?? '',
+      androidMonthly: plan.androidProductMonthly ?? '',
+      androidYearly: plan.androidProductYearly ?? '',
       features: Object.fromEntries(
         FEATURE_OPTIONS.map((option) => [option.key, enabled.has(option.key)]),
       ) as Record<PremiumFeatureKey, boolean>,
@@ -231,6 +274,101 @@ export class PremiumComponent implements OnInit {
     return !!this.draft && (this.draft.monthlyRands.trim() !== '' || this.draft.yearlyRands.trim() !== '');
   }
 
+  get goLiveReady(): boolean {
+    return this.goLive?.ready === true;
+  }
+
+  yearlySaving(draft: PlanDraft | null): string {
+    if (!draft) return '';
+    try {
+      const monthly = this.toCents(draft.monthlyRands, 'Monthly');
+      const yearly = this.toCents(draft.yearlyRands, 'Yearly');
+      if (monthly == null || yearly == null) return '';
+      const saving = monthly * 12 - yearly;
+      return saving > 0 ? `Saving ${this.rands(saving)} a year` : '';
+    } catch {
+      return '';
+    }
+  }
+
+  private allowancePatch(draft: PlanDraft) {
+    const whole = (value: string, label: string) => {
+      const trimmed = value.trim();
+      if (!trimmed) return null;
+      const number = Number(trimmed);
+      if (!Number.isInteger(number) || number < 0) throw new Error(`${label} must be a whole number, or blank for unlimited.`);
+      return number;
+    };
+    return {
+      voiceMinutes: whole(draft.voiceMinutes, 'Voice minutes'),
+      avatarMinutes: whole(draft.avatarMinutes, 'Face to face minutes'),
+      fairUseMessagesMonth: whole(draft.fairUse, 'Fair use'),
+      trialDays: whole(draft.trialDays, 'Trial days') ?? 0,
+      launchGrantDays: whole(draft.launchGrantDays, 'Launch grant days') ?? 30,
+      highlight: draft.highlight.trim(),
+      iosProductMonthly: draft.iosMonthly.trim(),
+      iosProductYearly: draft.iosYearly.trim(),
+      androidProductMonthly: draft.androidMonthly.trim(),
+      androidProductYearly: draft.androidYearly.trim(),
+    };
+  }
+
+  async savePlus(): Promise<void> {
+    if (!this.plusDraft || !this.plusPlan) return;
+    this.isSaving = true;
+    try {
+      const daily = Number(this.plusDraft.freeDailyMessages.trim() || '20');
+      const features = (Object.keys(this.plusDraft.features) as PremiumFeatureKey[]).filter((k) => this.plusDraft!.features[k]);
+      const saved = await this.djangoApi.updatePlan('warrior_plus', {
+        name: this.plusDraft.name.trim(),
+        description: this.plusDraft.description.trim(),
+        features,
+        monthlyPriceCents: this.toCents(this.plusDraft.monthlyRands, 'Plus monthly price'),
+        yearlyPriceCents: this.toCents(this.plusDraft.yearlyRands, 'Plus yearly price'),
+        plusStorageBytes: this.toBytes(this.plusDraft.plusStorageGb, 'Plus storage'),
+        freeDailyAyahMessages: daily,
+        ...this.allowancePatch(this.plusDraft),
+      });
+      this.plusPlan = saved;
+      this.plusDraft = this.toDraft(saved);
+      this.notify(true, 'Plus saved.');
+      await this.loadOps();
+    } catch (err) {
+      this.notify(false, err instanceof Error ? err.message : 'Could not save Plus.');
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async loadOps(): Promise<void> {
+    try {
+      const [margin, funnel] = await Promise.all([this.djangoApi.getBillingMargin(), this.djangoApi.getBillingFunnel()]);
+      this.margin = margin;
+      this.funnel = funnel;
+    } catch {
+      this.margin = null;
+      this.funnel = null;
+    }
+  }
+
+  async grantLaunch(): Promise<void> {
+    const days = Number(this.launchDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      this.notify(false, 'Launch grant days must be a whole number from 1 to 365.');
+      return;
+    }
+    if (!confirm(`Grant Premium for ${days} days to active Warriors who are not already on a paid or sponsored plan?`)) return;
+    this.isGranting = true;
+    try {
+      const result = await this.djangoApi.grantLaunchPremium(days);
+      this.notify(true, `Granted ${result.granted}. Skipped ${result.skipped}.`);
+    } catch (err) {
+      this.notify(false, err instanceof Error ? err.message : 'Could not grant Premium.');
+    } finally {
+      this.isGranting = false;
+    }
+  }
+
   async save(putOnSale?: boolean): Promise<void> {
     if (!this.draft || !this.plan) return;
     if (putOnSale === false && !confirm('Take Premium off sale? Patients will no longer be able to buy it, and locked features unlock for everyone. Current subscribers keep Premium.')) {
@@ -254,8 +392,10 @@ export class PremiumComponent implements OnInit {
         monthlyPriceCents: this.toCents(this.draft.monthlyRands, 'Monthly price'),
         yearlyPriceCents: this.toCents(this.draft.yearlyRands, 'Yearly price'),
         freeStorageBytes: this.toBytes(this.draft.freeStorageGb, 'Free storage'),
+        plusStorageBytes: this.toBytes(this.draft.plusStorageGb, 'Plus storage'),
         premiumStorageBytes: this.toBytes(this.draft.premiumStorageGb, 'Premium storage'),
         freeDailyAyahMessages: daily,
+        ...this.allowancePatch(this.draft),
         ...(putOnSale === undefined ? {} : { isActive: putOnSale }),
       };
     } catch (err) {

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   EmployerClinicLink,
   PracticeBillingRequestRow,
@@ -35,6 +36,8 @@ export class PlansBillingComponent implements OnInit {
   billing: PracticeBillingRequestRow[] = [];
   links: EmployerClinicLink[] = [];
   query = '';
+  tab: 'patients' | 'clinics' = 'patients';
+  clinicPlanCode = '';
   canManage = false;
   loading = true;
   saving: string | null = null;
@@ -50,11 +53,32 @@ export class PlansBillingComponent implements OnInit {
   constructor(
     private djangoApi: DjangoApiService,
     private authService: AuthService,
+    private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
     this.canManage = this.authService.hasPermission('manageUsers');
+    this.tab = this.route.snapshot.queryParamMap.get('tab') === 'clinics' ? 'clinics' : 'patients';
     void this.loadAll();
+  }
+
+  get clinicPlans(): SubscriptionPlanRow[] {
+    return this.plans.filter((plan) => plan.audience === 'practice');
+  }
+
+  get selectedClinicPlan(): SubscriptionPlanRow | null {
+    const plans = this.clinicPlans;
+    return plans.find((plan) => plan.code === this.clinicPlanCode) ?? plans[0] ?? null;
+  }
+
+  setTab(tab: 'patients' | 'clinics'): void {
+    this.tab = tab;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+    });
   }
 
   async loadAll(): Promise<void> {
@@ -150,10 +174,6 @@ export class PlansBillingComponent implements OnInit {
 
   linkLabel(status: EmployerClinicLink['linkStatus']): string {
     return status === 'accepted' ? 'Linked' : status === 'pending' ? 'Waiting for the clinic' : 'Declined';
-  }
-
-  audienceLabel(plan: SubscriptionPlanRow): string {
-    return plan.audience === 'practice' ? 'Practice' : 'Patient';
   }
 
   private async run(key: string, work: () => Promise<string>): Promise<void> {
